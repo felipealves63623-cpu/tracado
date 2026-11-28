@@ -1,0 +1,90 @@
+newmtl plastico_preto
+Kd 0.0900 0.0900 0.0950
+Ks 0.1 0.1 0.1
+Ns 20
+d 1
+
+newmtl pintura
+Kd 0.5569 0.0706 0.1882
+Ks 0.6 0.6 0.6
+Ns 200
+d 1
+
+newmtl farol
+Kd 0.8800 0.9200 0.9600
+Ks 0.1 0.1 0.1
+Ns 20
+d 1
+
+newmtl detalhe_f79720
+Kd 0.9688 0.5938 0.1250
+Ks 0.1 0.1 0.1
+Ns 20
+d 1
+
+newmtl lanterna
+Kd 0.6000 0.0200 0.0200
+Ks 0.1 0.1 0.1
+Ns 20
+d 1
+
+newmtl metal_9f9fa7
+Kd 0.6250 0.6250 0.6563
+Ks 0.1 0.1 0.1
+Ns 20
+d 1
+
+newmtl metal_979797
+Kd 0.5938 0.5938 0.5938
+Ks 0.1 0.1 0.1
+Ns 20
+d 1
+
+newmtl placa
+Kd 0.7500 0.7500 0.7500
+Ks 0.1 0.1 0.1
+Ns 20
+d 1
+
+newmtl vidro
+Kd 0.0600 0.0800 0.1000
+Ks 0.6 0.6 0.6
+Ns 200
+d 0.75
+
+newmtl pneu
+Kd 0.0700 0.0700 0.0700
+Ks 0.1 0.1 0.1
+Ns 20
+d 1
+
+newmtl faixa_do_pneu
+Kd 0.8200 0.6800 0.1200
+Ks 0.1 0.1 0.1
+Ns 20
+d 1
+
+newmtl metal_686870
+Kd 0.4063 0.4063 0.4375
+Ks 0.1 0.1 0.1
+Ns 20
+d 1
+
+newmtl roda_escura
+Kd 0.3000 0.2900 0.2800
+Ks 0.1 0.1 0.1
+Ns 20
+d 1
+
+newmtl metal_bfc7c7
+Kd 0.7500 0.7813 0.7813
+Ks 0.1 0.1 0.1
+Ns 20
+d 1
+
+newmtl metal_bf4038
+Kd 0.7500 0.2500 0.2188
+Ks 0.1 0.1 0.1
+Ns 20
+d 1
+

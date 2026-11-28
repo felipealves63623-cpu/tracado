@@ -27,13 +27,20 @@ pistas = {
     'spielberg': tum('Spielberg', 2),
     'norisring': tum('Norisring', 2),
     'jacarepagua': geo('br-1977'),
+    'monza': tum('Monza', 2),
+    'spa': tum('Spa', 2),
+    'silverstone': tum('Silverstone', 2),
+    'nurburgring': tum('Nuerburgring', 2),
+    'brands': tum('BrandsHatch', 2),
+    'montreal': tum('Montreal', 2),
+    'zandvoort': tum('Zandvoort', 2),
 }
 partes = []
 for nome, p in pistas.items():
     nums = ','.join(f'{round(x * 10)},{round(y * 10)}' for x, y in p)
     partes.append(f'{nome}:[{nums}]')
 cab = """/* Arquivo gerado por ferramentas/pistas.py. Não edite à mão.
-   interlagos, spielberg, norisring: TUMFTM/racetrack-database (LGPL-3.0), derivado do OpenStreetMap (ODbL).
+   interlagos, spielberg, norisring, monza, spa, silverstone, nurburgring, brands, montreal, zandvoort: TUMFTM/racetrack-database (LGPL-3.0), derivado do OpenStreetMap (ODbL).
    jacarepagua: bacinger/f1-circuits (MIT, (c) Tomislav Bacinger). */
 """
 (raiz / 'src' / 'dados.js').write_text(cab + 'const DADOS={' + ',\n'.join(partes) + '};\n', encoding='utf-8')

@@ -1,6 +1,7 @@
 /* ===== Modelos 3D: carros originais e cenário dos autódromos ===== */
 const CarModel=(()=>{
 const K=[0,0,0],BK=[.02,.02,.022];
+let FINO=1;/* 1 no jogo; menor refina as malhas na exportação para CAD */
 const keyed=(T,x)=>{ /* spline monotônica simples entre estações */
  if(x>=T[0][0])return T[0].slice(1);for(let i=1;i<T.length;i++)if(x>=T[i][0]){const a=T[i-1],b=T[i],t=(x-a[0])/(b[0]-a[0]),p=T[Math.max(0,i-2)],n=T[Math.min(T.length-1,i+1)];
  return a.slice(1).map((v,k)=>{const q=k+1,m0=(b[q]-p[q])/(b[0]-p[0]||1),m1=(n[q]-a[q])/(n[0]-a[0]||1),h=b[0]-a[0],t2=t*t,t3=t2*t;return(2*t3-3*t2+1)*v+(t3-2*t2+t)*h*m0+(-2*t3+3*t2)*b[q]+(t3-t2)*h*m1})}return T[T.length-1].slice(1)};
@@ -20,12 +21,13 @@ function shell(B,T,AX,wr,arch){
  const sec=x=>{const[w,zb,zs,zt]=keyed(T,x);let a1=zb,a2=zb+.075,mid=(zb+zs)/2;
   for(const xa of AX){const d=Math.abs(x-xa);if(d<arch){const h=wr-.02+Math.sqrt(arch*arch-d*d);a1=Math.max(a1,h);a2=Math.max(a2,h+.018);mid=Math.max(mid,h+.045)}}
   return[[0,zb],[w*.55,zb],[w*.62,a1],[w*.985,a2],[w,mid],[w*.978,Math.max(mid+.015,zs-.055)],[w*.885,zs+.012],[w*.55,zt+(zs-zt)*.12-.004],[0,zt]]};
- const x0=T[0][0],x1=T[T.length-1][0],s=new Set();for(let x=x0;x>x1+.005;x-=.085)s.add(+x.toFixed(3));s.add(x1);
+ const x0=T[0][0],x1=T[T.length-1][0],s=new Set();for(let x=x0;x>x1+.005;x-=.085*FINO)s.add(+x.toFixed(3));s.add(x1);
  for(const xa of AX)for(let k=-1;k<=1.001;k+=.125)for(const q of[xa+k*arch*.999,xa+Math.sin(k*1.5708)*arch*1.002])if(q<x0&&q>x1)s.add(+q.toFixed(3));
  loft(B,[...s].sort((a,b)=>b-a),sec,(x,j)=>j<3?2:0,[1,2,3]);
- for(const[x,m,nx]of[[x0,2,1],[x1,0,-1]]){const p=sec(x),pts=[...p.map(([z,y])=>[x,y,z]),...p.slice(1,-1).reverse().map(([z,y])=>[x,y,-z])];const c=B.v([x,(p[0][1]+p[8][1])/2,0],[nx,0,0],[0,0],K,m),id=pts.map(q=>B.v(q,[nx,0,0],[0,0],K,m));for(let i=0;i<id.length;i++)B.tri(c,id[i],id[(i+1)%id.length])}}
+ for(const[x,m,nx]of[[x0,2,1],[x1,0,-1]]){const p=sec(x),pts=[...p.map(([z,y])=>[x,y,z]),...p.slice(1,-1).reverse().map(([z,y])=>[x,y,-z])];const c=B.v([x,(p[0][1]+p[8][1])/2,0],[nx,0,0],[0,0],K,m),id=pts.map(q=>B.v(q,[nx,0,0],[0,0],K,m));for(let i=0;i<id.length;i++)B.tri(c,id[i],id[(i+1)%id.length])}
+ return sec}
 /* cabine. T: [x, meia largura na base, no teto, altura do teto]; g: limites dos vidros */
-function greenhouse(B,T,body,g){const x0=T[0][0],x1=T[T.length-1][0],xs=[];for(let x=x0;x>x1+.01;x-=.0843)xs.push(x);xs.push(x1);
+function greenhouse(B,T,body,g){const x0=T[0][0],x1=T[T.length-1][0],xs=[];for(let x=x0;x>x1+.01;x-=.0843*FINO)xs.push(x);xs.push(x1);
  loft(B,xs,x=>{const[wb,wr,h]=keyed(T,x),zs=keyed(body,x)[2]-.03,hh=Math.max(h,zs+.012);
   return[[wb,zs],[wr+(wb-wr)*.2+.012,Math.max(zs+.004,hh-.09)],[wr*.9,Math.max(zs+.007,hh-.028)],[wr*.52,Math.max(zs+.01,hh-.006)],[0,Math.max(zs+.012,hh)]]},
   (x,j)=>j===0?(x<g.side[0]&&x>g.side[1]?(x<g.pillar&&x>g.pillar-.12?2:1):0):j===1?0:(x>g.front||x<g.rear?1:0),[1,2])}
@@ -121,15 +123,77 @@ boi(){const T=[[3.05,1.08,.55,1.42,1.48],[2.96,1.2,.45,1.66,1.72],[2.5,1.23,.45,
  B.obox([1.55,3.1,0],[.8,.12,0],[0,.05,0],[0,0,.98],K,0);
  return{body:B,cabin:C,wing:null,pivot:[0,0],liv:[9,1.22,1.42,1.0],stripe:[.1,.5],int:[2.1,.22,2.2,1.5],wheel:[2.52,2.2,-.55,1.35],clip:9}}};
 
+/* detalhes que acompanham a superfície lateral: vincos, folgas das portas, frisos */
+const sideZ=(sec,x,y)=>{const p=sec(x);for(let j=3;j<p.length-1;j++){const[za,ya]=p[j],[zb,yb]=p[j+1];if(y>=ya&&y<=yb)return lerpN(za,zb,(y-ya)/(yb-ya||1))}return p[4][0]};
+const lerpN=(a,b,t)=>a+(b-a)*t;
+function seam(B,sec,pts,r=.0045,col=BK,m=2,off=.004){for(const s of[1,-1])for(let i=0;i<pts.length-1;i++){const[xa,ya]=pts[i],[xb,yb]=pts[i+1],n=Math.max(1,Math.ceil(Math.hypot(xb-xa,yb-ya)/.12));
+ for(let k=0;k<n;k++){const q=t=>{const x=lerpN(xa,xb,t),y=lerpN(ya,yb,t);return[x,y,(sideZ(sec,x,y)+off)*s]};B.bar(q(k/n),q((k+1)/n),r,col,m)}}}
+/* limpadores sobre o para-brisa */
+const wipers=(B,x,y,span)=>{for(const[z,d]of[[-.05,1],[span,1]]){B.bar([x,y,z],[x-.1,y+.075,z-.4*d],.007,BK,2);B.bar([x-.04,y+.032,z-.16],[x-.13,y+.1,z-.5],.009,BK,2)}};
+const AMB=[.9,.32,.01];
+CAR.quati=()=>{const T=[[1.82,.6,.24,.46,.48],[1.74,.74,.19,.55,.57],[1.55,.81,.18,.65,.665],[1.15,.835,.18,.755,.755],[.78,.805,.18,.8,.845],[.35,.8,.19,.83,.872],[-.3,.805,.19,.85,.885],[-.9,.815,.19,.88,.9],[-1.45,.825,.2,.905,.912],[-1.78,.8,.24,.9,.9],[-1.9,.73,.34,.8,.86]];
+ const B=MB(),C=MB(),sec=shell(B,T,[.98,-1.42],.29,.385);
+ greenhouse(C,[[.84,.67,.65,.86],[.52,.7,.6,1.12],[.14,.72,.58,1.36],[-.42,.725,.58,1.43],[-1.12,.72,.565,1.41],[-1.52,.7,.545,1.32],[-1.72,.665,.52,1.16],[-1.86,.6,.5,.9]],T,{side:[.66,-1.34],pillar:-.34,front:.12,rear:-1.5});
+ /* para-choques pretos e proteção lateral, como nos anos 90 */
+ B.box(1.775,.285,0,.17,.2,1.42,BK,2);B.box(1.72,.17,0,.22,.04,1.3,BK,2);B.box(-1.86,.34,0,.17,.2,1.44,BK,2);
+ seam(B,sec,[[.58,.43],[-.98,.43]],.032,BK,2,-.008);
+ /* faróis finos que dobram nos cantos, grade estreita e luzes de neblina */
+ for(const s of[1,-1]){const K_=(x,y,o=.007)=>[x,y,(sideZ(sec,x,y)+o)*s];
+  face(B,[[1.828,.388,.27*s],[1.828,.46,.28*s],[1.828,.452,.555*s],[1.828,.385,.565*s]],[1,1,1],5,[1,0,0]);
+  face(B,[K_(1.815,.39),K_(1.815,.448),K_(1.72,.49),K_(1.72,.432)],[1,1,1],5,[.5,.2,s]);
+  face(B,[K_(1.71,.436),K_(1.71,.492),K_(1.62,.52),K_(1.62,.468)],AMB,9,[.35,.2,s]);
+  B.box(1.866,.29,.46*s,.006,.1,.17,[.004,.004,.004],2);ball(B,[1.868,.29,.46*s],.012,.036,.055,[1,1,1],5,6);
+  /* lanternas verticais nas colunas */
+  B.box(-1.9,.77,.655*s,.04,.24,.11,K,6);B.box(-1.902,.62,.655*s,.04,.055,.11,AMB,9);
+  B.box(-.08,.68,(sideZ(sec,-.08,.68)+.008)*s,.15,.026,.012,BK,2)}
+ face(B,[[1.831,.395,.22],[1.831,.395,-.22],[1.831,.45,-.235],[1.831,.45,.235]],[.004,.004,.004],2,[1,0,0]);B.box(1.836,.423,0,.008,.012,.42,[.55,.56,.58],4);
+ seam(B,sec,[[.6,.84],[.58,.43],[.54,.33]]);seam(B,sec,[[-.5,.33],[-.58,.46],[-.62,.87]]);
+ B.box(-1.915,.63,0,.012,.12,1.04,BK,2);plate(B,-1.924,.63,.4,.11);B.box(-1.9,.86,0,.02,.012,.5,BK,2);
+ B.bar([-1.74,.245,.42],[-1.97,.245,.42],.034,[.3,.3,.32],4);B.bar([-1.955,.245,.42],[-1.975,.245,.42],.022,K,2);
+ mirrors(B,.62,.97,.95,.95);wipers(B,.86,.885,.42);B.bar([-.95,1.435,-.3],[-1.28,1.66,-.34],.006,BK,2);
+ /* limpador traseiro */
+ B.bar([-1.815,1.02,0],[-1.8,1.1,.24],.007,BK,2);
+ return{body:B,cabin:C,wing:wingSet(-1.6,1.43,.55,.1,-1.45,1.385,.4,.028),pivot:[-1.6,1.43],liv:[9,.585,.608,.74],stripe:[9,9.1],int:[-.02,.05,1.02,.97],wheel:[.2,.94,-.33,1],clip:.74,rim:'furos'}};
+CAR.gaviao=()=>{const T=[[2.12,.62,.2,.42,.44],[2.02,.8,.15,.5,.52],[1.7,.885,.15,.63,.64],[1.22,.918,.15,.74,.725],[.78,.875,.16,.765,.8],[.2,.858,.17,.78,.832],[-.4,.868,.17,.81,.852],[-1,.9,.17,.87,.878],[-1.44,.932,.18,.912,.915],[-1.85,.905,.2,.93,.958],[-2.1,.845,.27,.9,.955],[-2.2,.77,.36,.74,.88]];
+ const B=MB(),C=MB(),sec=shell(B,T,[1.08,-1.44],.31,.405);
+ greenhouse(C,[[.92,.68,.66,.8],[.5,.72,.62,1.05],[.08,.74,.58,1.26],[-.45,.74,.575,1.305],[-.9,.72,.55,1.235],[-1.25,.69,.53,1.08],[-1.56,.62,.5,.93]],T,{side:[.7,-1.08],pillar:-.34,front:.1,rear:-.76});
+ /* frente: faixa preta de ponta a ponta com faróis nas extremidades e boca baixa */
+ face(B,[[2.127,.352,.58],[2.127,.352,-.58],[2.12,.43,-.62],[2.12,.43,.62]],[.004,.004,.004],2,[1,.15,0]);
+ for(const s of[1,-1]){const K_=(x,y,o=.008)=>[x,y,(sideZ(sec,x,y)+o)*s];
+  face(B,[[2.134,.362,.29*s],[2.134,.418,.3*s],[2.134,.418,.585*s],[2.134,.362,.575*s]],[1,1,1],5,[1,0,0]);
+  face(B,[K_(2.115,.362),K_(2.115,.418),K_(2.0,.472),K_(2.0,.412)],[1,1,1],5,[.5,.2,s]);
+  face(B,[K_(1.99,.416),K_(1.99,.474),K_(1.89,.5),K_(1.89,.45)],AMB,9,[.35,.2,s]);
+  B.box(2.134,.265,.49*s,.008,.085,.17,[.004,.004,.004],2);ball(B,[2.14,.265,.49*s],.012,.03,.06,[1,1,1],5,6);
+  /* saídas de ar no capô */
+  for(let i=0;i<4;i++)B.obox([1.36-i*.075,.737+i*.017,.36*s],[.017,-.003,0],[0,.005,0],[0,0,.15-i*.012],BK,2);
+  B.box(-2.19,.74,.56*s,.045,.1,.34,K,6);B.box(-2.19,.665,.62*s,.04,.035,.22,[1,1,1],5);
+  B.box(-.2,.2,.855*s,1.75,.085,.1,BK,2);
+  for(const x of[.12,-.74])B.box(x,.69,(sideZ(sec,x,.69)+.008)*s,.15,.028,.012,BK,2)}
+ B.box(-2.2,.745,0,.022,.05,.78,K,6);
+ B.box(2.07,.17,0,.24,.045,1.52,BK,2);B.box(2.115,.255,0,.04,.12,.82,BK,2);for(let i=0;i<3;i++)B.box(2.142,.215+i*.036,0,.006,.008,.78,[.35,.36,.38],4);
+ seam(B,sec,[[.62,.78],[.64,.34],[.58,.3]]);seam(B,sec,[[-.36,.3],[-.37,.84]]);seam(B,sec,[[-.95,.31],[-1.02,.5],[-1.2,.72],[-1.2,.87]]);
+ seam(B,sec,[[1.62,.52],[.9,.585],[-.4,.61],[-1.85,.66]],.007,[.012,.012,.014],2,.002);
+ B.box(-2.13,.27,0,.2,.13,1.42,BK,2);for(const z of[-.36,-.12,.12,.36])B.box(-2.2,.225,z,.2,.1,.018,BK,2);
+ pipes(B,-2.26,.275,.56,.052);plate(B,-2.215,.565,.42,.12);mirrors(B,.68,.9,.99);wipers(B,.95,.825,.42);
+ B.obox([-.95,1.275,0],[.09,.022,0],[0,.014,0],[0,0,.018],BK,2);
+ /* aerofólio baixo integrado à tampa do porta-malas */
+ return{body:B,cabin:C,wing:wingSet(-2.08,1.065,.76,.13,-1.98,.95,.6,.045),pivot:[-2.08,1.065],liv:[9,.3,.37,.76],stripe:[9,9.1],int:[-.04,.045,1.03,1],wheel:[.24,.92,-.35,1],clip:.76,rim:'turbina'}};
+
 function revolve(B,prof,seg,m,col,uvx){for(let i=0;i<prof.length-1;i++){const[r0,t0]=prof[i],[r1,t1]=prof[i+1];let nr=t1-t0,nt=-(r1-r0);const l=Math.hypot(nr,nt)||1;nr/=l;nt/=l;
  for(let k=0;k<seg;k++){const a=k/seg*6.28318,b=(k+1)/seg*6.28318,V=(r,t,an)=>B.v([Math.cos(an)*r,Math.sin(an)*r,t],[Math.cos(an)*nr,Math.sin(an)*nr,nt],[uvx?uvx(i):0,0],col,m);B.quad(V(r0,t0,a),V(r0,t0,b),V(r1,t1,b),V(r1,t1,a))}}}
 /* roda direita (face externa em +Z), raio de referência 0,32 m */
-function wheel(){const B=MB(),RM=[.42,.43,.46],DK=[.05,.05,.055];
+function wheel(style){const B=MB(),RM=style==='turbina'?[.13,.14,.16]:style==='furos'?[.5,.52,.55]:[.42,.43,.46],DK=[.05,.05,.055];
  revolve(B,[[.222,-.128],[.262,-.14],[.3,-.134],[.317,-.112],[.32,-.06],[.32,.06],[.317,.112],[.3,.134]],30,3,K);
  revolve(B,[[.3,.134],[.288,.1395]],30,3,K);revolve(B,[[.288,.1395],[.268,.1412]],30,3,K,()=>1);revolve(B,[[.268,.1412],[.222,.128]],30,3,K);
  revolve(B,[[.222,.128],[.214,.134],[.2,.122],[.19,.05],[.19,-.1]],30,4,RM);
  revolve(B,[[.19,-.06],[.001,-.06]],30,2,DK);revolve(B,[[.158,.012],[.07,.012],[.06,.03]],30,7,DK);
- for(let k=0;k<10;k++){const a=(Math.floor(k/2)*72+(k%2?9:-9))/57.2958,a2=(Math.floor(k/2)*72+(k%2?17:-17))/57.2958,p=[Math.cos(a)*.05,Math.sin(a)*.05,.112],q=[Math.cos(a2)*.197,Math.sin(a2)*.197,.118];B.bar(p,q,.0135,RM,4)}
+ if(style==='furos'){/* disco fechado com oito furos */
+  revolve(B,[[.193,.108],[.165,.116],[.1,.104],[.06,.112]],32,4,RM);
+  for(let k=0;k<8;k++){const a=k/8*6.28318+.2,cx=Math.cos(a)*.134,cy=Math.sin(a)*.134;for(let j=0;j<10;j++){const u=j/10*6.28318,v=(j+1)/10*6.28318;B.face([[cx,cy,.1185],[cx+Math.cos(u)*.029,cy+Math.sin(u)*.029,.1185],[cx+Math.cos(v)*.029,cy+Math.sin(v)*.029,.1185]],DK,2,null,[0,0,1])}}}
+ else if(style==='turbina'){/* sete pás curvas */
+  for(let k=0;k<7;k++){const a=k/7*6.28318,pt=(r,d,z)=>[Math.cos(a+d)*r,Math.sin(a+d)*r,z],P0=[pt(.05,-.22,.115),pt(.125,.02,.121),pt(.197,.3,.116)];for(let j=0;j<2;j++){B.bar(P0[j],P0[j+1],.017,RM,4);B.bar(pt(j?.125:.055,j?.2:-.02,.108),pt(j?.197:.125,j?.42:.2,.108),.01,RM,4)}}
+  revolve(B,[[.205,.12],[.192,.126]],30,4,[.55,.57,.6])}
+ else for(let k=0;k<10;k++){const a=(Math.floor(k/2)*72+(k%2?9:-9))/57.2958,a2=(Math.floor(k/2)*72+(k%2?17:-17))/57.2958,p=[Math.cos(a)*.05,Math.sin(a)*.05,.112],q=[Math.cos(a2)*.197,Math.sin(a2)*.197,.118];B.bar(p,q,.0135,RM,4)}
  revolve(B,[[.07,.095],[.062,.128],[.03,.134]],20,4,RM);revolve(B,[[.03,.134],[.001,.137]],20,4,[.55,.05,.03]);return B}
 function caliper(){const B=MB();for(let k=0;k<5;k++){const a=(150-k*15)/57.2958,b=(150-(k+1)*15)/57.2958,r0=.105,r1=.178;B.face([[Math.cos(a)*r0,Math.sin(a)*r0,.062],[Math.cos(b)*r0,Math.sin(b)*r0,.062],[Math.cos(b)*r1,Math.sin(b)*r1,.062],[Math.cos(a)*r1,Math.sin(a)*r1,.062]],K,8,null,[0,0,1])}return B}
 /* interior visto na câmera do piloto (motorista à esquerda, z negativo) */
@@ -150,7 +214,7 @@ function steering(){const B=MB(),D=[.01,.01,.011],R=.158;
  B.box(0,-.012,0,.03,.075,.11,[.025,.025,.028],9);B.box(-.017,-.006,0,.008,.022,.022,[.5,.03,.02],9);
  for(const s of[1,-1]){B.obox([-.012,.012,R*s],[.028,0,0],[0,.047,0],[0,0,.028],[.09,.008,.006],9);B.bar([-.02,.045,R*s],[-.012,.015,(R-.05)*s],.012,[.09,.008,.006],9);B.bar([-.05,-.01,(R+.005)*s],[-.27,-.2,(R+.1)*s],.037,[.02,.021,.025],9)}
  return B}
-return{build:id=>(CAR[id]||CAR.onca)(),wheel,caliper,interior,steering}})();
+return{build:(id,fino)=>{FINO=fino||1;try{return(CAR[id]||CAR.onca)()}finally{FINO=1}},has:id=>!!CAR[id],wheel,caliper,interior,steering}})();
 
 const World=(()=>{
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
@@ -246,6 +310,17 @@ if(th.city>0){const want=Math.round(th.city*(quality>0?120:60)),PAL=[[.55,.52,.4
   const C=(i,j,k)=>[o[0]+u[0]*i*w/2+v[0]*j*dp/2,o[1]+k*(h+1.5),o[2]+u[2]*i*w/2+v[2]*j*dp/2];
   for(const[i0,j0,i1,j1,n,len]of[[-1,1,1,1,v,w],[1,1,1,-1,u,dp],[1,-1,-1,-1,V3.mul(v,-1),w],[-1,-1,-1,1,V3.mul(u,-1),dp]])S.face([C(i0,j0,0),C(i1,j1,0),C(i1,j1,1),C(i0,j0,1)],c,11,[[0,0],[len,0],[len,h+1.5],[0,h+1.5]],n);
   S.face([C(-1,-1,1),C(1,-1,1),C(1,1,1),C(-1,1,1)],[.2,.2,.21],0,null,[0,1,0]);used.push([x,y,Math.max(w,dp)*.8]);made++}}
+/* postes de iluminação, alternando os lados; acendem à noite */
+const lamps={pools:[],heads:[]};
+{const step=Math.max(4,Math.round(34/T.ds));let k=0;
+ for(let i=Math.round(step/2);i<T.N-step/2;i+=step,k++){for(const side of k%2?[1,-1]:[-1,1]){const wall=(side>0?T.wl:T.wr)[i],base=P(i,(wall+1.1)*side,0),x=base[0],y=-base[2];
+  if(T.find(x,y,HW+3)>=0||used.some(q=>(q[0]-x)**2+(q[1]-y)**2<q[2]*q[2]))continue;
+  const top=[base[0],base[1]+9.2,base[2]],tip=P(i,(wall-1.4)*side,0);tip[1]=base[1]+9.5;
+  S.box(base[0],base[1]+4.4,base[2],.2,9.8,.2,[.16,.17,.19],0);S.bar(top,tip,.07,[.16,.17,.19],0);
+  S.obox(tip,[T.tx[i]*.55,0,-T.ty[i]*.55],[0,.11,0],[T.nx[i]*.24,0,-T.ny[i]*.24],[.62,.63,.6],12);
+  const pool=P(i,Math.min(HW*.6,wall-2)*side,0);lamps.pools.push([pool[0],pool[2]]);lamps.heads.push([tip[0],tip[1]-.15,tip[2]]);break}}
+ /* iluminação extra sobre a largada */
+ for(const d of[-1,1]){const p=P(0,d*HW*.5,0);lamps.pools.push([p[0],p[2]])}}
 /* árvores */
 const TR=MB(),n=vnoise(91),want=Math.round((quality>1?2600:quality>0?1700:850)*th.trees);let made=0;
 for(let t=0;t<60000&&made<want;t++){const x=bx0-300+r()*(bx1-bx0+600),y=by0-300+r()*(by1-by0+600),i=T.find(x,y,40);
@@ -254,5 +329,5 @@ for(let t=0;t<60000&&made<want;t++){const x=bx0-300+r()*(bx1-bx0+600),y=by0-300+
  const g=ground(x,y),dens=fbm(n,x/90,-y/90,256,3);if(dens<(g.d<70?.47:.4)&&r()>.07)continue;
  const kind=r()<th.palm?2:fbm(n,x/150+30,-y/150,256,2)<.3+th.pine*.45?0:1,h=kind===2?6.5+r()*5:5+r()*7,w=h*(kind===2?.72:.62+r()*.2),u0=kind/3,tn=.7+r()*.55,c=[tn*(.9+r()*.3),tn,tn*(.8+r()*.2)],a=r()*3.14,yy=g.y-.3,z=-y;
  for(const q of[a,a+1.5708]){const dx=Math.cos(q)*w/2,dz=Math.sin(q)*w/2;TR.face([[x-dx,yy,z-dz],[x+dx,yy,z+dz],[x+dx,yy+h,z+dz],[x-dx,yy+h,z-dz]],c,0,[[u0+.002,.998],[u0+.331,.998],[u0+.331,.002],[u0+.002,.002]],[0,1,0])}made++}
-return{ground:G,road:R,kerbs:K,props:S,trees:TR}}
+return{ground:G,road:R,kerbs:K,props:S,trees:TR,lamps}}
 return{build}})();

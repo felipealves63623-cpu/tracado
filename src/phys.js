@@ -22,25 +22,49 @@ const boostRef=(P,r,ecu)=>Math.min(interp(RPM,ecu.boost,r),P.boostCap*spool(r));
 const boostAvail=(P,rpm,ecu)=>boostRef(P,rpm*P.rs,ecu);
 /* puxada no dinamômetro: mesma função de motor usada na pista */
 function dyno(P,ecu){const out=[],step=100/P.rs;for(let r=1500/P.rs;r<=ecu.limit+1;r+=step){const b=boostAvail(P,r,ecu),e=engine(P,r,b,ecu,1);out.push({rpm:Math.round(r),nm:e.full,cv:e.full*r/7023.5,boost:b,knock:e.knock,egt:e.egt,adv:e.adv})}return out}
-/* fórmula mágica normalizada: pico de aderência em rho = 1 */
-const TC_=1.42,TB=Math.tan(Math.PI/(2*TC_));
-const shape=r=>Math.sin(TC_*Math.atan(TB*r));
+/* ===== Pneus: fórmula mágica (Pacejka 2002) =====
+ Formato das curvas (C e E), sensibilidade à carga (PD*2/PD*1, PKY2, PKX2/3) e interação entre frear/acelerar e fazer curva (RBX, RBY, RCX, RCY)
+ vêm dos arquivos .tir do Project Chrono (BSD-3): 245/40 R18 (esporte), 185/80 R14 (estreito) e 315/80 R22.5 (pesado).
+ A aderência máxima e a rigidez são calibradas carro a carro (mu, kp e ap). O 245/40 não traz a interação; usa o conjunto genérico do Chrono. */
+const FAM={
+ esporte:{Cx:1.6411,Ex:.464,Cy:1.3507,Ey:-.0075,lx:-.1397,ly:-.1719,ky2:2.0012,kx2:.0219,kx3:.2125,kpr:.151,apr:.187,bx1:11.13,bx2:-12.494,cx1:.975,by1:13.271,by2:5.2405,cy1:1.01},
+ estreito:{Cx:1.5587,Ex:.274,Cy:1.4675,Ey:.004,lx:-.0728,ly:-.188,ky2:1.3856,kx2:.0047,kx3:.1243,kpr:.154,apr:.211,bx1:14.927,bx2:-10.534,cx1:1.1288,by1:5.5228,by2:2.7966,cy1:1.0783},
+ pesado:{Cx:1.7204,Ex:.4666,Cy:1.5874,Ey:.3756,lx:-.3143,ly:-.1014,ky2:3.3343,kx2:-.35,kx3:.1582,kpr:.14,apr:.373,bx1:14.927,bx2:-10.534,cx1:1.1288,by1:5.5228,by2:2.7966,cy1:1.0783}};
+/* ponto do pico: u - E(u - atan u) = tan(pi/2C) */
+for(const k in FAM){const F=FAM[k],solve=(C,E)=>{const t=Math.tan(Math.PI/(2*C));let a=0,b=30;for(let i=0;i<60;i++){const u=(a+b)/2;if(u-E*(u-Math.atan(u))<t)a=u;else b=u}return a};
+ F.ux=solve(F.Cx,F.Ex);F.uy=solve(F.Cy,F.Ey);F.ky0=Math.sin(2*Math.atan(1/F.ky2))}
+/* compostos: aderência no seco e no molhado, desgaste, temperatura ideal e aquecimento */
+const TYRES={macio:{nome:'Macio',mu:1.035,wet:.9,wear:2.2,dt:-8,heat:1.15},medio:{nome:'Médio',mu:1,wet:1,wear:1,dt:0,heat:1},duro:{nome:'Duro',mu:.972,wet:.97,wear:.5,dt:9,heat:.9},chuva:{nome:'Chuva',mu:.93,wet:1.13,wear:2,dt:-22,heat:1.2}};
+const magic=(u,C,E)=>Math.sin(C*Math.atan(u-E*(u-Math.atan(u))));
+/* forças do pneu para escorregamento longitudinal k e lateral a (tangente da deriva), carga fz e atrito de pico mu */
+const FF=[0,0];
+function tyre(P,k,a,fz,mu){if(fz<=1){FF[0]=FF[1]=0;return FF}
+ const F=FAM[P.tire],r=fz/P.fz0,d=r-1,Dx=clamp(1+F.lx*P.ls*d,.66,1.14),Dy=clamp(1+F.ly*P.ls*d,.66,1.14);
+ /* rigidez cresce menos que a carga: o pico de deriva se afasta quando o pneu está carregado */
+ const kx=clamp((1+F.kx2*d)*Math.exp(F.kx3*d*P.ls),.75,1.3),ky=Math.sin(2*Math.atan(r/F.ky2))/F.ky0/r;
+ const ky_=1+(ky-1)*P.ls,Bx=F.ux/P.kp*clamp(kx/Dx,.75,1.35),By=F.uy/P.ap*clamp(ky_/Dy,.7,1.35);
+ const fx=Dx*magic(Bx*k,F.Cx,F.Ex),fy=Dy*magic(By*a,F.Cy,F.Ey);
+ const kr=k*F.kpr/P.kp,ar=a*F.apr/P.ap;
+ const Gx=Math.max(.1,Math.cos(F.cx1*Math.atan(F.bx1*Math.cos(Math.atan(F.bx2*kr))*ar))),Gy=Math.max(.1,Math.cos(F.cy1*Math.atan(F.by1*Math.cos(Math.atan(F.by2*ar))*kr)));
+ FF[0]=mu*fz*fx*Gx*P.mux;FF[1]=mu*fz*fy*Gy*.98;return FF}
 /* curso de direção sensível à velocidade; cresce com a aderência do carro */
 const steerRange=(P,v,help)=>{const df=P.df[0]+P.df[2]+(P.df[1]+P.df[3])*.5,gf=(P.mu*G+.5*RHO*df*v*v/P.M*P.mu)/(1.42*G);
  return Math.min(P.steerMax,P.L*(help?15:19)*gf/Math.max(60,v*v)+(help?.085:.1))};
 
 function create(P,setup,ecu,opts){
-const A=P.A,B=P.B,L=P.L,TW=P.TW,R=P.R,M=P.M;
+const A=P.A,B=P.B,L=P.L,TW=P.TW,R=P.R;
+let M=P.M;
 const WP=[[A,TW/2],[A,-TW/2],[-B,TW/2],[-B,-TW/2]];
 const tf=P.drive==='fwd'?1:P.drive==='rwd'?0:clamp((setup.split??42)/100,.2,.7),shares=[tf,1-tf];
 const IDLE=P.idle*Math.PI/30;
 const car={spec:P,setup,ecu,opts,x:0,y:0,z:0,h:0,u:0,v:0,r:0,ax:0,ay:0,steer:0,gear:1,shiftT:0,locked:false,we:IDLE,rpm:P.idle,boost:0,health:1,egt:400,knock:0,limiting:false,tcCut:1,tcOn:false,absOn:false,throttle:0,brake:0,blow:0,revT:0,hit:0,
 idx:-1,pitchR:0,rollR:0,axT:0,ayT:0,sus:{z:0,vz:0,th:0,vth:0,ph:0,vph:0},
+fuel:setup.fuel,used:0,dry:false,bt:[90,90],fade:1,draft:0,dmg:{aero:0,eng:0,pull:0},pitting:0,
 w:WP.map((p,k)=>({om:0,sx:0,sy:0,fz:M*G/4,temp:70,core:70,wear:0,slip:0,surf:0,abs:1,spin:0,idx:-1,d:0,along:0,fx:0,fy:0,road:0}))};
 const ground=(T,i,x,y)=>{const al=(x-T.px[i])*T.tx[i]+(y-T.py[i])*T.ty[i];return T.zAt(i,al)};
 car.place=(x,y,h,speed,idx,T)=>{let g=1;while(g<6&&speed/R*P.ratios[g-1]*setup.final>ecu.limit*.82/RAD)g++;
 Object.assign(car,{x,y,h,u:speed,v:0,r:0,ax:0,ay:0,axT:0,ayT:0,steer:0,shiftT:0,boost:0,gear:g,hit:0,blow:0,tcCut:1,limiting:false,idx,z:T&&idx>=0?ground(T,idx,x,y):0,pitchR:0,rollR:0});
-Object.assign(car.sus,{z:0,vz:0,th:0,vth:0,ph:0,vph:0});
+Object.assign(car.sus,{z:0,vz:0,th:0,vth:0,ph:0,vph:0});car.draft=0;car.dry=car.fuel<=0;
 car.w.forEach(w=>{w.om=speed/R;w.sx=w.sy=0;w.idx=idx;w.along=0;w.d=0;w.surf=0;w.abs=1;w.road=0});car.we=Math.max(IDLE,speed/R*P.ratios[g-1]*setup.final);car.locked=speed>3};
 
 function shift(to){if(car.shiftT>0||to===car.gear||to<-1||to>6||to===0)return false;
@@ -48,8 +72,14 @@ if(to>0&&car.gear>0&&to<car.gear){const rpm=Math.abs(car.u)/R*P.ratios[to-1]*set
 if(car.gear>0&&to>car.gear&&car.boost>.5)car.blow=Math.max(car.blow,.5);
 car.gear=to;car.shiftT=P.id==='boi'?.22:P.id==='carcara'?.05:.11;car.locked=false;return true}
 car.shift=shift;
+/* batidas: perda de carga aerodinâmica, desalinhamento e, de frente, perda de motor */
+car.damage=function(v,front){if(!this.opts.damage||v<4.5)return;const k=Math.min(1,(v-4.5)/20),D=this.dmg;D.aero=Math.min(1,D.aero+k*.6);D.pull=clamp(D.pull+(Math.random()-.5)*k*.07,-.045,.045);if(front)D.eng=Math.min(1,D.eng+k*.5)};
+/* serviço de boxes: pneus novos, tanque cheio e conserto */
+car.service=function(compound){if(compound)this.setup.tyre=compound;for(const w of this.w){w.wear=0;w.temp=w.core=70}this.fuel=P.tank;this.dry=false;this.dmg.aero=this.dmg.eng=this.dmg.pull=0;this.bt[0]=this.bt[1]=120};
 
-car.step=function(inp,dt,T){const S=this.setup,E=this.ecu,O=this.opts,w=this.w,k_=1/P.rs;
+
+car.step=function(inp,dt,T){const S=this.setup,E=this.ecu,O=this.opts,w=this.w,k_=1/P.rs,TY=TYRES[S.tyre]||TYRES.medio;
+M=P.M+(this.fuel-P.fuelRef)*.75;
 let thr=clamp(inp.throttle,0,1),brk=clamp(inp.brake,0,1);
 const speed=Math.hypot(this.u,this.v);
 /* câmbio automático e ré */
@@ -73,7 +103,7 @@ const tau=(want>this.boost?.42-.2*spool(rr_):.12)*P.lag;
 if(thr<.15&&this.boost>.45&&!E.antilag&&this.blow<=0&&this.lastThr>.6)this.blow=1;
 this.lastThr=lerp(this.lastThr||0,thr,Math.min(1,dt*14));this.blow=Math.max(0,this.blow-dt*3);
 this.boost+=(want-this.boost)*Math.min(1,dt/tau);
-const en=engine(P,rpm,this.boost,E,this.health);
+const en=engine(P,rpm,this.boost,E,this.health*(1-.4*this.dmg.eng));
 this.knock=thr>.7?en.knock:0;this.egt=lerp(this.egt,lerp(420,en.egt,thr),Math.min(1,dt*1.5));
 if(!E.knockCtl&&this.knock>0)this.health=Math.max(.35,this.health-this.knock*dt*.0018);
 if(this.egt>990)this.health=Math.max(.35,this.health-(this.egt-990)*dt*.00004);
@@ -85,12 +115,15 @@ if(this.launching)this.boost=Math.max(this.boost,this.boost+(boostAvail(P,rpm,E)
 /* controle de tração (olha só as rodas motrizes) */
 const dir=this.gear<0?-1:1;let rs=-9,rl=0;
 for(let i=0;i<4;i++){if(shares[i<2?0:1]<=0)continue;rs=Math.max(rs,w[i].sx*dir);if(i>1)rl=Math.max(rl,Math.abs(w[i].sy))}
-if(O.tc&&thr>.1&&speed>1&&(rs>.115||(rl>.19&&rs>.04))){this.tcCut=Math.max(.12,this.tcCut-dt*14);this.tcOn=true}else{this.tcCut=Math.min(1,this.tcCut+dt*4);if(this.tcCut>.97)this.tcOn=false}
-let Te=this.limiting||(P.vlim&&speed>P.vlim)?-en.fric:thr*this.tcCut*(en.full+en.fric)-en.fric-(1-thr)*(10+rr_*.0042)*P.fr;
+if(O.tc&&thr>.1&&speed>1&&(rs>P.kp*1.1||(rl>P.ap*1.4&&rs>.04))){this.tcCut=Math.max(.12,this.tcCut-dt*14);this.tcOn=true}else{this.tcCut=Math.min(1,this.tcCut+dt*4);if(this.tcCut>.97)this.tcOn=false}
+const cut=this.dry||this.limiting||(P.vlim&&speed>P.vlim);
+let Te=cut?-en.fric:thr*this.tcCut*(en.full+en.fric)-en.fric-(1-thr)*(10+rr_*.0042)*P.fr;
+/* consumo: cerca de 300 g por kWh, mais a marcha lenta; opts.fuelUse acelera para corridas curtas */
+if(O.fuelUse&&!this.dry){const kw=cut?0:Math.max(0,thr*this.tcCut*(en.full+en.fric))*this.we/1000,l=(kw*1.11e-4+P.tank*5e-6)*(E.fuel==='eth'?1.45:1)*(.85/clamp(E.lambda,.7,1.05))*O.fuelUse*dt;this.fuel=Math.max(0,this.fuel-l);this.used+=l;if(this.fuel<=0)this.dry=true}
 if(this.shiftT>0)this.shiftT-=dt;
 /* aerodinâmica e relevo */
 const c=Math.cos(this.h),sn=Math.sin(this.h),q=.5*RHO*speed*speed;
-const wing=S.wing/10,dfF=q*(P.df[0]+P.df[1]*wing),dfR=q*(P.df[2]+P.df[3]*wing),cda=P.cda+P.wd*wing;
+const wing=S.wing/10,aeroK=1-.5*this.dmg.aero,dfF=q*(P.df[0]+P.df[1]*wing)*aeroK*(1-.22*this.draft),dfR=q*(P.df[2]+P.df[3]*wing)*aeroK*(1-.1*this.draft),cda=(P.cda+P.wd*wing)*(1+.3*this.dmg.aero)*(1-.34*this.draft);
 let gF=0,gL=0,geff=G,grip=1;
 if(T){const n=T.nearest(this.x,this.y,this.idx),i=n.i;this.idx=i;const sl=T.slope[i],gx=sl*T.tx[i],gy=sl*T.ty[i];gF=gx*c+gy*sn;gL=-gx*sn+gy*c;geff=G+clamp(speed*speed*T.vc[i],-G*.75,G*1.1);grip=T.grip;
  this.z=T.zAt(i,n.along);this.pitchR=Math.atan(gF);this.rollR=Math.atan(gL)}
@@ -114,28 +147,37 @@ let Fx=0,Fy=0,Mz=0;this.absOn=false;const hf=1285/M;
 for(let k=0;k<4;k++){const wh=w[k],[wx,wy]=WP[k],front=k<2;
  const gx=this.x+wx*c-wy*sn,gy=this.y+wx*sn+wy*c;
  if(T){const n=T.nearest(gx,gy,wh.idx);wh.idx=n.i;wh.d=n.d;wh.along=n.along;wh.surf=T.surface(n.i,n.d)}
- const del=front?this.steer:0,cd=Math.cos(del),sd=Math.sin(del);
+ const del=front?this.steer+this.dmg.pull:0,cd=Math.cos(del),sd=Math.sin(del);
  const vx=this.u-this.r*wy,vy=this.v+this.r*wx,vl=vx*cd+vy*sd,vt=-vx*sd+vy*cd,av=Math.abs(vl),slipV=wh.om*R-vl;
  /* comprimento de relaxação mantém o pneu estável parado e em alta */
  const rx_=.11*P.rl,ry_=.22*P.rl;
  wh.sx=clamp((wh.sx+dt*slipV/rx_)/(1+dt*av/rx_),-3,3);wh.sy=clamp((wh.sy-dt*vt/ry_)/(1+dt*av/ry_),-2,2);
  const low=Math.max(0,1-av/4),kx=wh.sx+slipV*.045*low,ky=wh.sy-vt*.06*low;
- const press=front?S.pf:S.pr,pn=(press-P.pOpt)*(27/P.pOpt),pg=1-.0007*pn*pn,tm=wh.temp*.65+wh.core*.35,tg=1-Math.min(.14,.00004*(tm-P.topt)**2),wg=1-.1*wh.wear;
- const surfMu=grip<1?[1,.82,.46,.66][wh.surf]:[1,.93,.5,.62][wh.surf],mu=P.mu*surfMu*grip*pg*tg*wg*clamp(1-.075*(wh.fz/P.fz0-1),.6,1.12);
- const px_=.105*(1-pn*.008),py_=.135*(1-pn*.01)*(front?1.04:.94)*(grip<1?1.08:1);
- const sx=kx/px_,sy=ky/py_,rho=Math.hypot(sx,sy);let fx=0,fy=0;
- if(rho>1e-6){const F=mu*wh.fz*shape(rho);fx=F*sx/rho*P.mux;fy=F*sy/rho*.98}
+ const press=front?S.pf:S.pr,pn=(press-P.pOpt)*(27/P.pOpt),pg=1-.0007*pn*pn,tm=wh.temp*.65+wh.core*.35,tg=1-Math.min(.14,.00004*(tm-P.topt-TY.dt)**2),wg=1-.09*wh.wear-.13*smooth(.65,1,wh.wear);
+ const surfMu=grip<1?[1,.82,.46,.66][wh.surf]:[1,.93,.5,.62][wh.surf],mu=P.mu*surfMu*grip*(grip<1?TY.wet:TY.mu)*pg*tg*wg;
+ /* a pressão muda a rigidez: pneu cheio responde antes */
+ const bal=P.bal||1,sx=kx*(1+pn*.008),sy=ky*(1+pn*.01)*(front?.96*bal:1.06/bal)*(grip<1?.93:1);
+ let fx=0,fy=0;const rho=Math.hypot(sx/P.kp,sy/P.ap);
+ if(rho>1e-6){const F=tyre(P,sx,sy,wh.fz,mu);fx=F[0];fy=F[1]}
  wh.fx=fx;wh.fy=fy;wh.slip=rho;wh.speed=Math.hypot(vl,vt);
  /* aquecimento, resfriamento e desgaste do pneu */
  const power=Math.min((Math.abs(fx*slipV)+Math.abs(fy*vt))*hf,60000);
- wh.temp=clamp(wh.temp+dt*(power*(wh.surf<2?.00028:.00004)*(grip<1?.55:1)+av*.012*(wh.surf<2?1:0)-(wh.temp-26)*(.012+.0006*av)*(grip<1?1.35:1)),20,170);
- wh.core+=(wh.temp-wh.core)*dt*.06;wh.wear=Math.min(1,wh.wear+dt*power*(grip<1?.4:1)*1.5e-8);
+ wh.temp=clamp(wh.temp+dt*(power*TY.heat*(wh.surf<2?.00028:.00004)*(grip<1?.55:1)+av*.012*(wh.surf<2?1:0)-(wh.temp-26)*(.012+.0006*av)*(grip<1?1.35:1)),20,170);
+ wh.core+=(wh.temp-wh.core)*dt*.06;wh.wear=Math.min(1,wh.wear+dt*power*(grip<1?.4:1)*1.5e-8*TY.wear*(O.wearUse??1));
  const roll=(wh.surf===2?.055:wh.surf===3?.24:.012)*wh.fz,rf=roll*clamp(vl*2,-1,1);
  const bx=(fx-rf)*cd-fy*sd,by=(fx-rf)*sd+fy*cd;Fx+=bx;Fy+=by;Mz+=wx*by-wy*bx;}
+/* controle de estabilidade: compara a rotação do carro com a pedida pelo volante; se a traseira escapa, freia a roda dianteira de fora e corta potência */
+const Esc=[0,0,0,0];this.escOn=false;
+if(O.esc&&this.u>9&&!this.launching){const mx=P.mu*G*grip/this.u,ref=clamp(this.u*this.steer/(P.L*(1+(this.u/30)**2)),-mx,mx),beta=Math.atan2(this.v-B*this.r,this.u);
+ const over=Math.abs(this.r)-Math.abs(ref)*1.2-.09,slide=Math.abs(beta)-.1,k=clamp(Math.max(over*2.6,slide*5),0,1);
+ if(k>.02){const o=(Math.abs(this.r)>.05?this.r>0:beta<0)?1:0;Esc[o]=P.brk*.34*k;this.tcCut=Math.min(this.tcCut,1-.8*k);this.escOn=true}}
 /* freios com ABS */
 const bt=brk*P.brk,bias=S.bias/100;
+/* discos quentes perdem atrito (fade) e esfriam com a velocidade */
+const fadeF=1-.42*smooth(P.bfade,P.bfade+260,this.bt[0]),fadeR=1-.42*smooth(P.bfade,P.bfade+260,this.bt[1]);this.fade=Math.min(fadeF,fadeR);
 /* ABS: controlador proporcional-integral sobre o escorregamento de cada roda */
-const Tb=w.map((wh,k)=>{let f=1;if(O.abs&&brk>.05&&speed>2.5){const err=wh.sx+.105;wh.abs=clamp(wh.abs+err*100*dt,.1,1);f=clamp(wh.abs+Math.min(0,err)*8,.05,1);if(f<.97)this.absOn=true}else wh.abs=1;return bt*(k<2?bias:1-bias)/2*f});
+const Tb=w.map((wh,k)=>{let f=1;if(O.abs&&brk>.05&&speed>2.5){const err=wh.sx+P.kp;wh.abs=clamp(wh.abs+err*100*dt,.1,1);f=clamp(wh.abs+Math.min(0,err)*8,.05,1);if(f<.97)this.absOn=true}else wh.abs=1;return bt*(k<2?bias*fadeF:(1-bias)*fadeR)/2*f});
+for(let k=0;k<4;k++)Tb[k]+=Esc[k];
 if(this.launching){const hold=P.brk*.46;Tb[0]=Tb[1]=Tb[2]=Tb[3]=hold}
 const toward0=(o,d)=>o>0?Math.max(0,o-d):Math.min(0,o+d);
 /* embreagem, câmbio, diferenciais autoblocantes e acoplamento central */
@@ -160,6 +202,7 @@ if(tf>0&&tf<1){/* tração integral: acoplamento viscoso entre os eixos */
  const gap=avg[0]-avg[1],move=clamp(gap*P.clutch*.12,-P.clutch,P.clutch)/(2*IW)*dt,m=Math.sign(gap)*Math.min(Math.abs(move),Math.abs(gap)/2);avg[0]-=m;avg[1]+=m}
 /* o freio age na roda; a embreagem repassa a inércia do motor no passo seguinte */
 for(let a=0;a<2;a++)for(let j=0;j<2;j++){const wh=w[a*2+j],om=avg[a]+(j?.5:-.5)*dif[a];wh.om=toward0(om,Tb[a*2+j]/IW*dt)}
+for(let a=0;a<2;a++){const q=(Tb[a*2]*Math.abs(w[a*2].om)+Tb[a*2+1]*Math.abs(w[a*2+1].om))/2;this.bt[a]+=dt*(q/(P.brk*.25)-(this.bt[a]-35)*(.013+.00125*speed))}
 /* corpo */
 const drag=.5*RHO*cda*speed;const tx_=Fx/M,ty_=Fy/M;
 Fx-=drag*this.u+M*G*gF;Fy-=drag*this.v*2.2/Math.max(1,P.cda)+M*G*gL;
@@ -179,7 +222,7 @@ const s=Math.sign(n.d),ox=T.nx[i]*s,oy=T.ny[i]*s;this.x-=ox*Math.min(pen,.5);thi
 let vx=this.u*c-this.v*sn,vy=this.u*sn+this.v*c;const pvx=vx-this.r*ry,pvy=vy+this.r*rx,vn=pvx*ox+pvy*oy;if(vn<=0)continue;
 const IZ=P.IZ,rn=rx*oy-ry*ox,j=1.25*vn/(1/M+rn*rn/IZ);vx-=j*ox/M;vy-=j*oy/M;this.r-=j*rn/IZ;
 const tx=-oy,ty=ox,vt=pvx*tx+pvy*ty,rt=rx*ty-ry*tx,jt=clamp(vt/(1/M+rt*rt/IZ),-.35*j,.35*j);vx-=jt*tx/M;vy-=jt*ty/M;this.r-=jt*rt/IZ;
-this.u=vx*c+vy*sn;this.v=-vx*sn+vy*c;this.hit=Math.max(this.hit,vn)}};
+this.u=vx*c+vy*sn;this.v=-vx*sn+vy*c;if(vn>this.hit)this.damage(vn,k<2);this.hit=Math.max(this.hit,vn)}};
 return car}
 
 /* piloto automático: usado pelos adversários, no menu e nos testes */
@@ -192,4 +235,4 @@ return{steer:clamp(-delta*1.12/dmax,-1,1),throttle:clamp(e*.45+.1,0,1)*(1-clamp(
 /* perfil de velocidade do piloto automático para um carro numa pista */
 function aiProfile(P,T,k=1){const df=P.df[0]+P.df[2]+(P.df[1]+P.df[3])*.5;
 return T.profile(P.mu*G*.8*P.ai[0]*k,P.mu*G*P.mux*.65*P.ai[1]*k,P.ai[2]*(.78+.22*k),P.mu*.5*RHO*df/P.M*.62*k,T.grip)}
-return{create,pilot,aiProfile,dyno,engine,knockAt,boostRef,boostAvail,RPM}})();
+return{create,pilot,aiProfile,dyno,engine,knockAt,boostRef,boostAvail,tyre,TYRES,FAM,RPM}})();

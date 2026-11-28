@@ -12,7 +12,20 @@ const DEFS=[
  elev:[[0,0],[.08,0],[.2,6],[.32,12],[.45,7],[.57,2],[.7,-6],[.82,-3],[.92,0]]},
 {id:'spielberg',name:'Spielberg',local:'Áustria',HW:6,data:'spielberg',theme:{trees:1,pine:.92,palm:0,city:0,hills:2.3},
  elev:[[0,0],[.104,12],[.2,37],[.323,60],[.42,44],[.512,34],[.62,26],[.72,16],[.877,6],[.95,1]]},
-{id:'norisring',name:'Norisring',local:'Nuremberg',HW:7,data:'norisring',theme:{trees:.5,pine:.2,palm:0,city:1.5,hills:.1},elev:null}];
+{id:'norisring',name:'Norisring',local:'Nuremberg',HW:7,data:'norisring',theme:{trees:.5,pine:.2,palm:0,city:1.5,hills:.1},elev:null},
+{id:'monza',name:'Monza',local:'Itália',HW:6.2,data:'monza',theme:{trees:1.3,pine:.15,palm:0,city:.1,hills:.5},
+ elev:[[0,0],[.2,2],[.42,6],[.6,8],[.75,2],[.9,-2]]},
+{id:'spa',name:'Spa-Francorchamps',local:'Bélgica',HW:6.2,data:'spa',theme:{trees:1.25,pine:.9,palm:0,city:0,hills:2.4},
+ elev:[[0,0],[.06,-6],[.125,-24],[.17,4],[.23,24],[.3,46],[.37,26],[.47,-4],[.56,-28],[.66,-48],[.76,-30],[.85,-13],[.94,-1]]},
+{id:'silverstone',name:'Silverstone',local:'Inglaterra',HW:6.8,data:'silverstone',theme:{trees:.35,pine:.2,palm:0,city:.15,hills:.35},
+ elev:[[0,0],[.25,-4],[.5,4],[.75,-2]]},
+{id:'nurburgring',name:'Nürburgring GP',local:'Alemanha',HW:6.3,data:'nurburgring',theme:{trees:.9,pine:.8,palm:0,city:0,hills:1.8},
+ elev:[[0,0],[.1,-11],[.24,-27],[.4,-40],[.5,-47],[.62,-36],[.76,-22],[.9,-7]]},
+{id:'brands',name:'Brands Hatch',local:'Inglaterra',HW:5.8,data:'brands',theme:{trees:1.2,pine:.35,palm:0,city:0,hills:1.4},
+ elev:[[0,0],[.09,-20],[.17,-8],[.27,-22],[.36,-9],[.47,-3],[.58,-17],[.7,-6],[.82,-12],[.92,-2]]},
+{id:'montreal',name:'Montreal',local:'Canadá',HW:6.2,data:'montreal',theme:{trees:.95,pine:.2,palm:0,city:1.1,hills:.15},elev:null},
+{id:'zandvoort',name:'Zandvoort',local:'Países Baixos',HW:5.9,data:'zandvoort',theme:{trees:.35,pine:.6,palm:0,city:.15,hills:1.1},
+ elev:[[0,0],[.12,1],[.21,9],[.33,3],[.45,10],[.58,1],[.73,7],[.88,0]]}];
 
 /* curva periódica suave para o relevo */
 function periodic(P,f){const n=P.length;let i=n-1;for(let k=0;k<n;k++)if(P[k][0]<=f)i=k;

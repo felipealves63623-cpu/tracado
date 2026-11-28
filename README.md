@@ -1,15 +1,39 @@
-# Traçado
+# PQP Pisa no Freio Zé
+
+<img src="icons/icon-192.png" alt="Ícone do jogo" width="96">
 
 Simulador de corrida para celular, em um único arquivo HTML. Carros e cenários originais, física própria e corrida online entre amigos.
 
 Jogue em: https://felipealves63623-cpu.github.io/tracado/
 
+## Instalar no iPhone
+
+1. Abra o endereço do jogo no **Safari**.
+2. Toque no botão **Compartilhar** (quadrado com a seta; em algumas versões fica dentro do menu ••• ).
+3. Escolha **Adicionar à Tela de Início**. Se aparecer a opção de abrir como app da web, deixe ligada.
+4. Confira o nome **PQP Pisa no Freio Zé** e toque em **Adicionar**.
+
+O jogo abre em tela cheia, com o ícone próprio e sem as barras do navegador. O iPhone corta nomes compridos embaixo do ícone. O app da Tela de Início guarda os dados separados do Safari, então o progresso salvo no navegador pode não aparecer nele. É preciso internet para abrir.
+
+No Android (Chrome): menu ⋮ e **Instalar app** ou **Adicionar à tela inicial**.
+
+Os arquivos de instalação são `manifest.json`, `apple-touch-icon.png`, `favicon.ico` e a pasta `icons/` (1024, 512, 192, 180, versões com máscara e favicons). Para redesenhar: `python3 ferramentas/icone.py` e depois `python3 build.py`.
+
+## Biblioteca de assets
+
+Catálogo de carros, peças, pistas, texturas, céus, efeitos e sons pesquisados para o jogo: https://felipealves63623-cpu.github.io/tracado/biblioteca/
+
+Os arquivos baixados ficam no ramo [`biblioteca`](https://github.com/felipealves63623-cpu/tracado/tree/biblioteca) (cada um com origem e licença). Nenhum deles foi integrado ao jogo.
+
 ## O que tem
 
-- 6 carros: cupê turbo, hatch de copa (tração dianteira), sedã de rali (integral), gran turismo, fórmula e caminhão.
-- 5 pistas: Interlagos, Jacarepaguá (traçado antigo), Serra Verde (original), Spielberg e Norisring.
-- Física de 4 rodas com relevo: transferência de peso, pneus (temperatura, pressão, desgaste), turbo, câmbio, ABS, controle de tração e pista molhada.
-- Gráficos em WebGL 2: sombras, reflexos, chuva, fumaça, marcas de pneu, 4 climas e 5 câmeras.
+- Carreira com 9 campeonatos, prêmio em dinheiro, compra de carros, conserto de batidas e 11 conquistas.
+- 8 carros: cupê turbo, hatch de copa, hatch e sedã turbo no estilo dos anos 90, sedã de rali, gran turismo, fórmula e caminhão.
+- 12 pistas: Interlagos, Jacarepaguá (traçado antigo), Serra Verde (original), Spielberg, Norisring, Monza, Spa, Silverstone, Nürburgring GP, Brands Hatch, Montreal e Zandvoort.
+- Física de 4 rodas com relevo: pneu no formato Pacejka 2002 (carga e esforço combinado), 4 compostos, combustível, desgaste, temperatura dos freios, danos, vácuo, turbo, câmbio, ABS, controle de tração e de estabilidade.
+- Parada nos boxes para trocar pneus, abastecer e consertar.
+- Gráficos em WebGL 2: sombras, reflexos, chuva, corrida à noite com faróis e postes, desfoque de velocidade, fumaça, marcas de pneu, 5 climas e 5 câmeras.
+- Replay com câmeras de TV e modo foto.
 - Volta rápida com carro fantasma e corrida com até 7 adversários.
 - Online: sala por código ou convite, até 6 pessoas, com ou sem carros do computador.
 - Garagem com acerto, ECU programável e dinamômetro para cada carro.
@@ -24,6 +48,7 @@ Abra o endereço acima (ou o `index.html`) em um navegador com WebGL 2, de prefe
 | Acelerar e frear | pedais deslizantes: mais alto, mais força | W/S ou setas |
 | Marchas (câmbio manual) | ▲ ▼ | E/Q |
 | Câmera, pausa, voltar à pista | botões no topo | C, P, R |
+| Boxes (escolhe o pneu; para na próxima passagem pela linha) | botão Boxes | B |
 
 ### Online com amigos
 
@@ -41,7 +66,10 @@ Edite os arquivos em `src/` e gere o jogo de novo:
 python3 build.py
 node testes/fisica.js              # todos os carros e pistas
 node testes/fisica.js onca serra   # um carro em uma pista
+node ferramentas/exportar3d.js 3d quati,gaviao   # carros em OBJ, STL e GLB
 ```
+
+A pasta `3d/` traz o Quati S e o Gavião GT para abrir no SolidCraft ou em outro programa 3D (veja `3d/LEIA-ME.txt`). O levantamento de bibliotecas e arquivos de referência está em `docs/pesquisa.md`.
 
 | Arquivo | Conteúdo |
 | --- | --- |
@@ -50,18 +78,22 @@ node testes/fisica.js onca serra   # um carro em uma pista
 | `src/cars.js` | fichas dos carros |
 | `src/phys.js` | motor, ECU, pneus, carro e piloto automático |
 | `src/gfx.js` | shaders e texturas |
+| `arte/` | fotos já reduzidas, embutidas no jogo pelo `build.py` (gerado por `ferramentas/arte.py`) |
 | `src/models.js` | carros e cenário 3D |
 | `src/render.js` | renderização |
 | `src/audio.js` | som |
 | `src/garage.js` | garagem e dinamômetro |
 | `src/net.js` | modo online |
-| `src/app.js` | telas, controles, corrida, câmeras e painel |
+| `src/carreira.js` | campeonatos, prêmios e conquistas |
+| `src/app.js` | telas, controles, corrida, câmeras, replay e painel |
 | `src/shell.html` | páginas e estilos |
 
 ## Créditos e licenças
 
-- **Interlagos, Spielberg e Norisring:** [TUMFTM/racetrack-database](https://github.com/TUMFTM/racetrack-database), licença LGPL-3.0, com dados © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright). Os arquivos de origem e a licença estão em `dados/`; a versão convertida está em `src/dados.js`.
+- **Interlagos, Spielberg, Norisring, Monza, Spa, Silverstone, Nürburgring, Brands Hatch, Montreal e Zandvoort:** [TUMFTM/racetrack-database](https://github.com/TUMFTM/racetrack-database), licença LGPL-3.0, com dados © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright). Os arquivos de origem e a licença estão em `dados/`; a versão convertida está em `src/dados.js`.
+- **Pneu:** o formato das curvas e os coeficientes de carga e esforço combinado partem dos arquivos de pneu do [Project Chrono](https://github.com/projectchrono/chrono) (BSD-3-Clause, © 2016 Project Chrono Development Team), calibrados para cada carro do jogo. Licença em `dados/LICENSE-Chrono-BSD3.txt`.
 - **Jacarepaguá:** [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits), licença MIT, © Tomislav Bacinger. Licença em `dados/`.
 - O relevo e o cenário das pistas são aproximações feitas para o jogo. Nomes de pistas servem apenas para identificar o traçado; o jogo não tem ligação com os autódromos.
-- Carros, anúncios, sons e texturas foram feitos para o jogo.
+- **Fotos de asfalto, grama, concreto e dos céus (Meio-dia, Nublado e Chuva):** [Poly Haven](https://polyhaven.com), licença CC0: `asphalt_02`, `rocky_terrain_02`, `granular_concrete`, `kloofendal_48d_partly_cloudy` e `overcast_soil`. Foram tratadas e reduzidas por `ferramentas/arte.py`; o resultado está em `arte/`.
+- Carros, anúncios, sons e as demais texturas foram feitos para o jogo.
 - As fontes em `fontes/` (Anton e Roboto) mantêm as licenças delas.

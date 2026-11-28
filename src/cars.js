@@ -21,6 +21,15 @@ const LIST=[
  ecu:ecu([.45,.8,.9,.9,.9,.82,.7],IGN,7200,4000),set:{bias:70,wing:4,diff:35,final:4.2,arb:44,paint:'#f2b705'},
  len:[1.86,1.96],wid:.88,sound:['i4',1.04],ai:[.99,.95,70],
  cam:{d:5.6,h:2.15,eye:[-.3,1.27,-.34],hood:[.82,1.22]},wheelW:[.92,.92]},
+{id:'quati',name:'Quati S',tipo:'Hatch dos anos 90',drive:'fwd',
+ M:960,A:.98,B:1.42,TW:1.43,H:.5,IZ:1180,R:.29,IW:.85,IE:.12,
+ ratios:[3.45,2.05,1.45,1.13,.93,.78],rev:3.3,rs:1.15,tq:.92,fr:.62,bg:.9,kb:1,boostCap:0,boostMax:1,lag:1,idle:850,clutch:260,na:true,
+ limits:[5800,7200],launches:[2500,5000],mu:1.32,fz0:2350,topt:76,brk:3900,cda:.62,wd:.08,df:[.08,.06,.1,.2],steerMax:.58,rl:1.05,
+ sus:{f:[1.9,2.1],z:.62,arb:.4,hrc:.08,hpc:.11},pOpt:29,pRange:[22,38],finals:[3.4,4.8],
+ curve:[105,135,150,172,182,178,170,156,130,105],
+ ecu:ecu([0,0,0,0,0,0,0],[22,24,25,26,27,28,28],6600,3800),set:{bias:68,wing:3,diff:15,final:4.2,arb:42,paint:'#0aa3a3'},
+ len:[1.86,1.96],wid:.84,sound:['i4',1.0],ai:[.98,.95,64],
+ cam:{d:5.35,h:2.05,eye:[-.28,1.21,-.33],hood:[.82,1.14]},wheelW:[.82,.82]},
 {id:'lobo',name:'Lobo 4x4',tipo:'Sedã de rali',drive:'awd',
  M:1360,A:1.15,B:1.47,TW:1.56,H:.49,IZ:1950,R:.32,IW:1.15,IE:.16,
  ratios:[3.4,2.25,1.65,1.28,1.03,.85],rev:3.3,rs:1.04,tq:1.08,fr:1,bg:.9,kb:1,boostCap:2.3,boostMax:1.8,lag:1,idle:950,clutch:680,
@@ -29,6 +38,14 @@ const LIST=[
  ecu:ecu([.6,1,1.15,1.15,1.1,1,.85],IGN,7300,5000),set:{bias:64,wing:5,diff:50,final:4.1,arb:52,split:42,paint:'#1546b0'},
  len:[2.17,2.17],wid:.92,sound:['b4',1],ai:[.99,.98,75],
  cam:{d:6.1,h:2.3,eye:[-.28,1.27,-.34],hood:[.95,1.24]},wheelW:[1,1]},
+{id:'gaviao',name:'Gavião GT',tipo:'Sedã turbo dos anos 90',drive:'awd',
+ M:1290,A:1.08,B:1.44,TW:1.5,H:.46,IZ:1720,R:.31,IW:1.1,IE:.15,
+ ratios:[3.45,2.18,1.58,1.2,.97,.8],rev:3.3,rs:1.0,tq:.98,fr:.95,bg:.9,kb:1,boostCap:2.3,boostMax:1.8,lag:1.05,idle:900,clutch:640,
+ limits:[6200,8000],launches:[3000,6000],mu:1.45,fz0:3160,topt:83,brk:7000,cda:.68,wd:.11,df:[.14,.18,.2,.48],steerMax:.58,rl:1,
+ sus:{f:[2.05,2.15],z:.68,arb:.52,hrc:.08,hpc:.12},pOpt:28,pRange:[22,36],finals:[3.5,4.9],
+ ecu:ecu([.55,.95,1.08,1.1,1.05,.95,.8],IGN,7500,5000),set:{bias:65,wing:4,diff:45,final:4.25,arb:50,split:44,paint:'#8e1230'},
+ len:[2.16,2.24],wid:.93,sound:['i4',.95],ai:[.99,.97,76],
+ cam:{d:5.95,h:2.15,eye:[-.26,1.16,-.34],hood:[.9,1.14]},wheelW:[.98,.98]},
 {id:'jaguatirica',name:'Jaguatirica GT',tipo:'Gran turismo',drive:'rwd',
  M:1270,A:1.36,B:1.34,TW:1.7,H:.4,IZ:1720,R:.34,IW:1.35,IE:.16,
  ratios:[2.9,2.12,1.68,1.38,1.17,1.0],rev:3.1,rs:.97,tq:2.4,fr:1.6,bg:.9,kb:1,boostCap:2.3,boostMax:1,lag:.6,idle:1100,clutch:1000,
@@ -55,7 +72,9 @@ const LIST=[
  len:[3.05,3.25],wid:1.26,sound:['diesel',1.5],ai:[.93,.9,44],
  cam:{d:11.2,h:4.3,eye:[2.05,2.55,-.55],hood:[3.2,2.4]},wheelW:[1.25,1.25],dual:true}];
 /* aderência longitudinal em relação à lateral */
-const MUX={onca:.9,tatu:.9,lobo:.9,jaguatirica:.93,carcara:.97,boi:.92};
-for(const c of LIST){c.L=c.A+c.B;c.mux=MUX[c.id];Object.assign(c.set,{pf:c.pOpt,pr:c.pOpt,kf:100,kr:100,damp:100});if(c.drive!=='awd')c.set.split=c.drive==='fwd'?100:0}
+const MUX={onca:.9,tatu:.9,quati:.9,gaviao:.9,lobo:.9,jaguatirica:.93,carcara:.97,boi:.92};
+/* pneu: família, escorregamento do pico (longitudinal e deriva), peso da sensibilidade à carga; tanque (L), combustível padrão e fade do freio (°C) */
+const PNEU={quati:['estreito',.115,.145,.55,50,25,520],gaviao:['esporte',.108,.136,.56,55,30,660],onca:['esporte',.108,.135,.6,60,30,620],tatu:['esporte',.105,.13,.6,50,25,600],lobo:['esporte',.11,.142,.55,65,30,640],jaguatirica:['esporte',.095,.115,.5,90,40,760],carcara:['esporte',.09,.1,.32,60,30,900],boi:['pesado',.12,.15,.5,300,150,560]};
+for(const c of LIST){c.L=c.A+c.B;c.mux=MUX[c.id];const[fam,kp,ap,ls,tank,fuel,bfade]=PNEU[c.id];Object.assign(c,{tire:fam,kp,ap,ls,tank,fuelRef:fuel,bfade});Object.assign(c.set,{pf:c.pOpt,pr:c.pOpt,kf:100,kr:100,damp:100,fuel,tyre:'medio'});if(c.drive!=='awd')c.set.split=c.drive==='fwd'?100:0}
 const copy=o=>JSON.parse(JSON.stringify(o));
 return{list:LIST,has:id=>LIST.some(c=>c.id===id),get:id=>LIST.find(c=>c.id===id)||LIST[0],ecu0:id=>copy((LIST.find(c=>c.id===id)||LIST[0]).ecu),set0:id=>copy((LIST.find(c=>c.id===id)||LIST[0]).set)}})();

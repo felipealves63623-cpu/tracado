@@ -1,0 +1,16 @@
+Quati S e Gavião GT: dois carros originais no estilo dos anos 90, os mesmos do jogo Traçado.
+
+Como abrir no SolidCraft: Arquivo > Abrir (ou Importar) e escolha um destes:
+  .obj  (com o .mtl ao lado, para as cores)  milímetros, Z para cima, frente em +X
+  .stl  uma peça só, sem cores               milímetros, Z para cima
+  .glb  com materiais                        metros, Y para cima (padrão do formato)
+
+O que esperar:
+- São malhas de triângulos, geradas pelo código do jogo. Não foram modeladas dentro do SolidCraft
+  e não trazem histórico de esboços e extrusões para editar parâmetro por parâmetro.
+- Servem para ver, medir, renderizar e usar como referência. Não são um sólido fechado
+  para impressão 3D.
+- Não testei a abertura dentro do SolidCraft (não consegui rodar o programa no ambiente em
+  que trabalhei). Conferi os arquivos relendo e desenhando cada um por fora do jogo.
+
+Para gerar de novo: node ferramentas/exportar3d.js 3d quati gaviao

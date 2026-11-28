@@ -1,3 +1,6 @@
+/* PC: mouse como ponteiro principal e sem toque; esconde os controles de toque até alguém tocar na tela */
+const PC=matchMedia('(pointer:fine)').matches&&!matchMedia('(pointer:coarse)').matches&&!(navigator.maxTouchPoints>0);
+if(PC)document.documentElement.classList.add('pc');addEventListener('touchstart',()=>document.documentElement.classList.remove('pc'),{once:true,passive:true});
 /* ===== Jogo: estado, controles, corrida, online, câmeras e painel ===== */
 (function main(){
 const $=s=>document.querySelector(s),root=$('#root'),cv=$('#gl');
@@ -9,7 +12,7 @@ const SITE='https://felipealves63623-cpu.github.io/tracado/';
 
 /* ---------- dados salvos ---------- */
 const KEY='tracado-v1';
-const D={opt:{abs:true,tc:true,auto:true,steerHelp:true,ctl:'slide',sens:1,quality:1,sky:'tarde',ai:1,laps:3,vol:.8,ghost:true,cam:0,mode:'hot',track:'interlagos',car:'onca',opp:5,name:'',esc:true,damage:true,wear:1,blur:true},garage:{},rec:{},career:Career.fix()};
+const D={opt:{abs:true,tc:true,auto:true,steerHelp:true,ctl:'slide',sens:1,quality:PC?3:1,sky:'tarde',ai:1,laps:3,vol:.8,ghost:true,cam:0,mode:'hot',track:'interlagos',car:'onca',opp:5,name:'',esc:true,damage:true,wear:1,blur:true},garage:{},rec:{},career:Career.fix()};
 const finite=v=>typeof v==='number'&&isFinite(v);
 function fixCar(id,g){g=g&&typeof g==='object'?g:{};const s0=Cars.set0(id),e0=Cars.ecu0(id),s=Object.assign({},s0,g.setup),e=Object.assign({},e0,g.ecu);
  for(const k in s0)if(typeof s0[k]==='number'&&!finite(s[k]))s[k]=s0[k];
@@ -27,7 +30,7 @@ try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){Object.assign(D.
 const O=D.opt;
 {const pick=(k,ok,def)=>{if(!ok(O[k]))O[k]=def};
  pick('track',v=>Tracks.has(v),'interlagos');pick('car',v=>Cars.has(v),'onca');pick('sky',v=>Object.prototype.hasOwnProperty.call(SKIES,v),'tarde');pick('mode',v=>v==='hot'||v==='race','hot');
- pick('quality',v=>[0,1,2].includes(v),1);pick('ai',v=>[0,1,2].includes(v),1);pick('laps',v=>v>=1&&v<=10,3);pick('opp',v=>v>=1&&v<=7,5);pick('cam',v=>[0,1,2,3,4].includes(v),0);pick('wear',v=>[0,1,4].includes(v),1);pick('esc',v=>typeof v==='boolean',true);pick('damage',v=>typeof v==='boolean',true);pick('blur',v=>typeof v==='boolean',true);pick('name',v=>typeof v==='string','')}
+ pick('quality',v=>[0,1,2,3].includes(v),PC?3:1);pick('ai',v=>[0,1,2].includes(v),1);pick('laps',v=>v>=1&&v<=10,3);pick('opp',v=>v>=1&&v<=7,5);pick('cam',v=>[0,1,2,3,4].includes(v),0);pick('wear',v=>[0,1,4].includes(v),1);pick('esc',v=>typeof v==='boolean',true);pick('damage',v=>typeof v==='boolean',true);pick('blur',v=>typeof v==='boolean',true);pick('name',v=>typeof v==='string','')}
 let saveT=0;
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){/* sem espaço: guarda tudo menos os fantasmas */try{const slim=JSON.parse(JSON.stringify(D));for(const k in slim.rec)slim.rec[k].ghost=null;localStorage.setItem(KEY,JSON.stringify(slim))}catch(_){}}};
 const save=()=>{clearTimeout(saveT);saveT=setTimeout(store,250)};
@@ -39,7 +42,7 @@ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();$('#loading').hidd
 /* ---------- tela, rotação e qualidade ---------- */
 let rot=false,uprightOk=false,scale=1,W=0,H=0,screen_='menu',back='menu';
 const touch=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
-const QUAL=[{dpr:1.15,shadow:0,max:7e5},{dpr:1.6,shadow:1536,max:1.15e6},{dpr:2,shadow:2048,max:2.1e6}];
+const QUAL=[{dpr:1.15,shadow:0,max:7e5},{dpr:1.6,shadow:1536,max:1.15e6},{dpr:2,shadow:2048,max:2.1e6},{dpr:2,shadow:4096,max:8.3e6}];
 function layout(){if(innerWidth>innerHeight)rot=false;
  root.style.cssText=rot?`width:${innerHeight}px;height:${innerWidth}px;transform:translateX(${innerWidth}px) rotate(90deg)`:'';root.classList.toggle('rot',rot);
  W=root.clientWidth;H=root.clientHeight;root.classList.toggle('portrait',W<H);root.classList.toggle('short',H<430);resize();hudSize();if(screen_==='garage')garage.redraw();hint()}
@@ -155,7 +158,7 @@ function renderOpts(){const tg=(k,l,h)=>`<label class="tg"><input type="checkbox
 $('#optBody').innerHTML=`<div><h3>Ajudas</h3>${tg('abs','ABS','Impede as rodas de travar')}${tg('tc','Controle de tração','Segura a patinada na saída')}${tg('esc','Controle de estabilidade','Freia uma roda para o carro não rodar')}${tg('auto','Câmbio automático')}${tg('steerHelp','Ajuda de direção','Contraesterço automático em derrapagens')}
 ${seg('ctl','Direção',[['slide','Deslizar'],['buttons','Botões']],O.ctl)}<label class="sl"><span><b>Sensibilidade da direção</b></span><input type="range" id="oSens" min="0.6" max="1.7" step="0.1" value="${O.sens}"></label><small>Acelerador e freio são deslizantes: quanto mais alto o dedo, mais força. Soltar volta a zero.</small>
 <h3>Realismo</h3>${tg('damage','Danos nas batidas','Pioram a aerodinâmica, a direção e o motor')}${seg('wear','Consumo e desgaste',[[0,'Desligado'],[1,'Real'],[4,'Rápido']],O.wear)}<small>Combustível pesa no carro e acaba, e o pneu gasta. "Rápido" faz isso 4 vezes mais depressa. O botão Boxes troca pneus, abastece e conserta. Online não há danos.</small></div>
-<div><h3>Imagem e som</h3>${seg('quality','Gráficos',[[0,'Leve'],[1,'Médio'],[2,'Alto']],O.quality)}<small>Alto liga sombras distantes e suavização mais forte. Use Leve se o jogo engasgar.</small>
+<div><h3>Imagem e som</h3>${seg('quality','Gráficos',[[0,'Leve'],[1,'Médio'],[2,'Alto'],[3,'Ultra (PC)']],O.quality)}<small>Alto liga sombras distantes e suavização mais forte. Ultra (PC) usa resolução e sombras máximas, oclusão de ambiente e materiais realistas; pede placa de vídeo. Use Leve se o jogo engasgar.</small>
 ${tg('ghost','Carro fantasma da melhor volta')}${tg('blur','Desfoque de velocidade','Nos gráficos Médio e Alto')}<label class="sl"><span><b>Volume</b></span><input type="range" id="oVol" min="0" max="1" step="0.05" value="${O.vol}"></label><button type="button" class="btn ghost" id="oWipe" ${Object.keys(D.rec).length?'':'disabled'}>Apagar todos os tempos</button>
 <p class="credits">Traçados de Interlagos, Spielberg, Norisring, Monza, Spa, Silverstone, Nürburgring, Brands Hatch, Montreal e Zandvoort: TUMFTM racetrack-database (LGPL-3.0), com dados © colaboradores do OpenStreetMap. Jacarepaguá: bacinger/f1-circuits (MIT). Relevo aproximado. Formato e coeficientes do pneu: Project Chrono (BSD-3-Clause, © projectchrono.org). Fotos de asfalto, grama, concreto e céus: Poly Haven (CC0). Carros e cenários originais.</p></div>`;
 $('#optBody').querySelectorAll('[data-k]').forEach(i=>i.onchange=()=>{O[i.dataset.k]=i.checked;save()});

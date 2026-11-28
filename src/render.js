@@ -11,7 +11,7 @@ function Renderer(canvas,lite){
 const gl=canvas.getContext('webgl2',{antialias:!!lite,alpha:false,powerPreference:'high-performance'});if(!gl)return null;
 const prog=(vs,fs)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error('shader: '+gl.getShaderInfoLog(o));gl.attachShader(p,o)}
 gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('link: '+gl.getProgramInfoLog(p));const U={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const nm=gl.getActiveUniform(p,i).name;U[nm]=gl.getUniformLocation(p,nm)}return{p,U}};
-const P={world:prog(VS_MESH,FS_WORLD),tree:prog(VS_MESH,FS_TREE),car:prog(VS_MESH,FS_CAR),sky:prog(VS_SKY,FS_SKY),depth:prog(VS_DEPTH,FS_DEPTH),fx:prog(VS_FX,FS_FX),down:prog(VS_QUAD,FS_DOWN),up:prog(VS_QUAD,FS_UP),comp:prog(VS_QUAD,FS_COMP),rain:prog(VS_QUAD,FS_RAIN)};
+const P={world:prog(VS_MESH,FS_WORLD),tree:prog(VS_MESH,FS_TREE),car:prog(VS_MESH,FS_CAR),sky:prog(VS_SKY,FS_SKY),depth:prog(VS_DEPTH,FS_DEPTH),fx:prog(VS_FX,FS_FX),down:prog(VS_QUAD,FS_DOWN),up:prog(VS_QUAD,FS_UP),comp:prog(VS_QUAD,FS_COMP),ao:prog(VS_QUAD,FS_AO),aob:prog(VS_QUAD,FS_AOBLUR),rain:prog(VS_QUAD,FS_RAIN)};
 const texNoise=Tex.make(gl,Tex.noise(),{srgb:false,aniso:false});
 const T={uNoise:texNoise,uAsph:Tex.make(gl,Tex.asphalt()),uGrass:Tex.make(gl,Tex.grass()),uGravel:Tex.make(gl,Tex.gravel()),uCrowd:Tex.make(gl,Tex.crowd()),uAtlas:Tex.make(gl,Tex.atlas(),{repeat:false}),uTree:Tex.make(gl,Tex.trees(),{repeat:false,aniso:false})};
 const UNITS={uNoise:0,uAsph:1,uGrass:2,uGravel:3,uCrowd:4,uAtlas:5,uTree:6,uShadow:7,uShadow2:8,uSky:11,uAsphN:12,uGrassN:13,uConc:14,uLamp:15};
@@ -37,11 +37,16 @@ shadowSize(2048);
 let HDR=!!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float')),post=null;
 const maxS=HDR?((gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES)||[0])[0]||0):0;
 function freePost(){if(!post)return;post.rbs.forEach(r=>gl.deleteRenderbuffer(r));post.fbs.forEach(f=>gl.deleteFramebuffer(f));post.texs.forEach(t=>gl.deleteTexture(t));post=null}
-function postTargets(W,H,q){if(!HDR||q<1){freePost();return null}const s=Math.min(q>1?4:2,maxS),key=W+'x'+H+':'+s;if(post&&post.key===key)return post;freePost();
+function postTargets(W,H,q){if(!HDR||q<1){freePost();return null}const s=Math.min(q>1?4:2,maxS),key=W+'x'+H+':'+s+':'+(q>2?'u':'');if(post&&post.key===key)return post;freePost();
 const o={key,rbs:[],fbs:[],texs:[],mips:[],ok:true},fbo=()=>{const f=gl.createFramebuffer();o.fbs.push(f);gl.bindFramebuffer(gl.FRAMEBUFFER,f);return f},check=()=>{if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)o.ok=false};
 o.ms=fbo();for(const[fmt,att]of[[gl.RGBA16F,gl.COLOR_ATTACHMENT0],[gl.DEPTH_COMPONENT24,gl.DEPTH_ATTACHMENT]]){const r=gl.createRenderbuffer();o.rbs.push(r);gl.bindRenderbuffer(gl.RENDERBUFFER,r);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,s,fmt,W,H);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,att,gl.RENDERBUFFER,r)}check();
 const target=(w,h)=>{const t=gl.createTexture();o.texs.push(t);gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA16F,w,h);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);const fb=fbo();gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);check();return{t,fb,w,h}};
-o.res=target(W,H);for(let i=1;i<=5;i++)o.mips.push(target(Math.max(1,W>>i),Math.max(1,H>>i)));gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+o.res=target(W,H);for(let i=1;i<=5;i++)o.mips.push(target(Math.max(1,W>>i),Math.max(1,H>>i)));
+if(q>2){/* profundidade resolvida (sem MSAA) para a oclusão de ambiente */
+ const t=gl.createTexture();o.texs.push(t);gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,W,H);
+ for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+ const fb=fbo();gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,t,0);check();o.dep={t,fb,w:W,h:H};
+ o.ao=target(Math.max(1,W>>1),Math.max(1,H>>1));o.ao2=target(Math.max(1,W>>1),Math.max(1,H>>1));}gl.bindFramebuffer(gl.FRAMEBUFFER,null);
 post=o;if(!o.ok){freePost();HDR=false;return null}return o}
 /* ---- malhas ---- */
 const shared={wheel:CarModel.wheel().build(gl),caliper:CarModel.caliper().build(gl),interior:CarModel.interior().build(gl),steering:CarModel.steering().build(gl)};
@@ -87,7 +92,7 @@ function frameUniforms(pr,F){const U=pr.U,S=curSky;gl.useProgram(pr.p);
 for(const k in UNITS)if(U[k]!==undefined)gl.uniform1i(U[k],UNITS[k]);
 const f=(n,v)=>{if(U[n]!==undefined)gl.uniform3fv(U[n],v)},s=(n,v)=>{if(U[n]!==undefined)gl.uniform1f(U[n],v)};
 f('uSun',S.dir);f('uSunCol',S.sun);f('uSkyTop',S.top);f('uSkyHor',S.hor);f('uAmbSky',S.ambS);f('uAmbGnd',S.ambG);f('uCam',F.eye);
-s('uPhoto',photo.ready?1:0);s('uNight',S.night||0);if(S.night){if(U.uLampT)gl.uniform4fv(U.uLampT,lampT);if(U['uHeadP[0]'])gl.uniform4fv(U['uHeadP[0]'],headP);if(U['uHeadF[0]'])gl.uniform3fv(U['uHeadF[0]'],headF)}if(U.uHeadN!==undefined)gl.uniform1i(U.uHeadN,S.night?F.nHead:0);s('uSkyOn',S.skyOn?1:0);s('uSkyRot',S.rot||0);f('uSkyMul',S.mul||[1,1,1]);s('uFog',S.fog);s('uExp',S.exp);s('uCloud',S.cloud);s('uShadowOn',F.shadows?1:0);s('uFarOn',F.far?1:0);s('uTexel',1/Math.max(1,near.size));s('uTime',F.time%600);s('uHDR',F.hdr);s('uWet',S.wet||0);
+s('uPhoto',photo.ready?1:0);s('uNight',S.night||0);if(S.night){if(U.uLampT)gl.uniform4fv(U.uLampT,lampT);if(U['uHeadP[0]'])gl.uniform4fv(U['uHeadP[0]'],headP);if(U['uHeadF[0]'])gl.uniform3fv(U['uHeadF[0]'],headF)}if(U.uHeadN!==undefined)gl.uniform1i(U.uHeadN,S.night?F.nHead:0);s('uSkyOn',S.skyOn?1:0);s('uSkyRot',S.rot||0);f('uSkyMul',S.mul||[1,1,1]);s('uFog',S.fog);s('uExp',S.exp);s('uCloud',S.cloud);s('uShadowOn',F.shadows?1:0);s('uFarOn',F.far?1:0);s('uTexel',1/Math.max(1,near.size));s('uTime',F.time%600);s('uHDR',F.hdr);s('uUltra',F.quality>2?1:0);s('uWet',S.wet||0);
 if(U.uSM)gl.uniformMatrix4fv(U.uSM,false,F.SM);if(U.uSM2)gl.uniformMatrix4fv(U.uSM2,false,farSM);if(U.uVP)gl.uniformMatrix4fv(U.uVP,false,F.VP)}
 const ID=M4.id();
 const draw=(pr,mesh,model)=>{if(!mesh.count)return;if(pr.U.uM)gl.uniformMatrix4fv(pr.U.uM,false,model||ID);gl.bindVertexArray(mesh.vao);gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_INT,0)};
@@ -165,10 +170,12 @@ gl.depthMask(true);gl.disable(gl.BLEND);
 if(cam.cockpit){const q=cars.find(q=>q.c.player);if(q){gl.clear(gl.DEPTH_BUFFER_BIT);const np=M4.persp(cam.fov,aspect,.05,40);np[9]=-lift;F.VP=M4.mul(np,view);frameUniforms(cp,F);gl.uniform1f(cp.U.uGhost,0);drawCar(cp,q.c,q.m,q.mt,{cockpit:true})}}
 gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(null);
 if(S.wet){const p=P.rain;gl.useProgram(p.p);gl.uniform1f(p.U.uTime,F.time%600);gl.uniform1f(p.U.uSpeed,F.speed||0);gl.uniform1f(p.U.uAspect,aspect);gl.uniform1f(p.U.uHDR,F.hdr);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND)}
-if(O){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,O.ms);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,O.res.fb);gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER,[gl.COLOR_ATTACHMENT0,gl.DEPTH_ATTACHMENT]);
+if(O){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,O.ms);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,O.res.fb);gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT,gl.NEAREST);const aoOn=!!(O.dep&&!cam.cockpit);if(aoOn){gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,O.dep.fb);gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.DEPTH_BUFFER_BIT,gl.NEAREST)}gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER,[gl.COLOR_ATTACHMENT0,gl.DEPTH_ATTACHMENT]);
  const pass=(pr,fb,vw,vh,tex,sw,sh)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,vw,vh);gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,tex);if(pr.U.uStep)gl.uniform2f(pr.U.uStep,1/sw,1/sh);gl.drawArrays(gl.TRIANGLES,0,3)};
+ if(aoOn){const a=P.ao;gl.useProgram(a.p);gl.uniform1i(a.U.uDepth,9);gl.uniform2f(a.U.uTan,Math.tan(cam.fov/2)*aspect,Math.tan(cam.fov/2));gl.uniform2f(a.U.uNF,.4,3200);gl.uniform1f(a.U.uLift,lift);gl.uniform2f(a.U.uRes,O.ao.w,O.ao.h);pass(a,O.ao.fb,O.ao.w,O.ao.h,O.dep.t,W,H);
+ gl.useProgram(P.aob.p);gl.uniform1i(P.aob.U.uSrc,9);pass(P.aob,O.ao2.fb,O.ao2.w,O.ao2.h,O.ao.t,O.ao.w,O.ao.h)}
  const m=O.mips;gl.useProgram(P.down.p);gl.uniform1i(P.down.U.uSrc,9);let src=O.res;for(let i=0;i<m.length;i++){gl.uniform1f(P.down.U.uFirst,i?0:1);pass(P.down,m[i].fb,m[i].w,m[i].h,src.t,src.w,src.h);src=m[i]}
  gl.useProgram(P.up.p);gl.uniform1i(P.up.U.uSrc,9);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);for(let i=m.length-1;i>0;i--)pass(P.up,m[i-1].fb,m[i-1].w,m[i-1].h,m[i].t,m[i].w,m[i].h);gl.disable(gl.BLEND);
- gl.useProgram(P.comp.p);gl.uniform1i(P.comp.U.uSrc,9);gl.uniform1i(P.comp.U.uBloom,10);gl.activeTexture(gl.TEXTURE10);gl.bindTexture(gl.TEXTURE_2D,m[0].t);
+ gl.useProgram(P.comp.p);gl.uniform1i(P.comp.U.uSrc,9);gl.uniform1i(P.comp.U.uBloom,10);gl.activeTexture(gl.TEXTURE10);gl.bindTexture(gl.TEXTURE_2D,m[0].t);gl.uniform1i(P.comp.U.uAO,16);gl.activeTexture(gl.TEXTURE16);gl.bindTexture(gl.TEXTURE_2D,aoOn?O.ao2.t:null);gl.uniform1f(P.comp.U.uAOOn,aoOn?1:0);gl.uniform1f(P.comp.U.uUltra,F.quality>2?1:0);
  const k=F.blur?Math.max(0,Math.min(1,((F.speed||0)-24)/52)):0;gl.uniform1f(P.comp.U.uBlur,k*(cam.cockpit?.04:.065));gl.uniform2f(P.comp.U.uHole,cam.cockpit?.5:.32,cam.cockpit?.52:0);gl.uniform1f(P.comp.U.uGlow,S.night?.24:.16);pass(P.comp,null,W,H,O.res.t,W,H)}}
 return{gl,render,buildWorld,fx,art,get photo(){return photo.ready},get hdr(){return HDR}}}

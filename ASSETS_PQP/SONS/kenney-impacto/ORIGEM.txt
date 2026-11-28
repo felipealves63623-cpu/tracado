@@ -1,0 +1,11 @@
+Recurso: kenney-impacto
+Repositório de origem: https://github.com/KenneyNL/Starter-Kit-Racing
+Commit: 2f2e5f2646dda89cb21d4e8539bab60c6e955dc8
+Página: https://github.com/KenneyNL/Starter-Kit-Racing/tree/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8/audio
+Licença: CC0 1.0 (domínio público). Uso livre, inclusive comercial, sem exigir crédito.
+Autor: Kenney
+
+Arquivos e endereço de origem:
+SONS/kenney-impacto/_origem/LICENSE  <-  https://github.com/KenneyNL/Starter-Kit-Racing/raw/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8/LICENSE
+SONS/kenney-impacto/_origem/README.md  <-  https://github.com/KenneyNL/Starter-Kit-Racing/raw/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8/README.md
+SONS/kenney-impacto/impact.ogg  <-  https://github.com/KenneyNL/Starter-Kit-Racing/raw/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8/audio/impact.ogg

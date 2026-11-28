@@ -1,0 +1,11 @@
+Recurso: babylon-roda-carbono
+Repositório de origem: https://github.com/BabylonJS/Assets
+Commit: d2928c96a2052ca2e75dc74292da4d2511d9a111
+Página: https://github.com/BabylonJS/Assets/tree/d2928c96a2052ca2e75dc74292da4d2511d9a111/meshes
+Licença: CC BY 4.0 (padrão do repositório Babylon.js Assets). O repositório aplica CC BY 4.0 salvo aviso em contrário na pasta. Dê crédito ao Babylon.js.
+Autor: Babylon.js Assets
+Atenção: Tem logotipo no cubo: apague a textura do emblema.
+
+Arquivos e endereço de origem:
+RODAS_PNEUS/babylon-roda-carbono/_origem/LICENSE  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/LICENSE
+RODAS_PNEUS/babylon-roda-carbono/CarbonFiberWheel.glb  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/meshes/CarbonFiberWheel.glb

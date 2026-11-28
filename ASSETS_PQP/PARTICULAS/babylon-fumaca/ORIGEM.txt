@@ -1,0 +1,11 @@
+Recurso: babylon-fumaca
+Repositório de origem: https://github.com/BabylonJS/Assets
+Commit: d2928c96a2052ca2e75dc74292da4d2511d9a111
+Página: https://github.com/BabylonJS/Assets/tree/d2928c96a2052ca2e75dc74292da4d2511d9a111/particles
+Licença: CC BY 4.0 (padrão do repositório Babylon.js Assets). O repositório aplica CC BY 4.0 salvo aviso em contrário na pasta. Dê crédito ao Babylon.js.
+Autor: Babylon.js Assets
+
+Arquivos e endereço de origem:
+PARTICULAS/babylon-fumaca/_origem/LICENSE  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/LICENSE
+PARTICULAS/babylon-fumaca/systems/smoke.json  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/particles/systems/smoke.json
+PARTICULAS/babylon-fumaca/textures/smoke/Smoke_SpriteSheet_8x8.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/particles/textures/smoke/Smoke_SpriteSheet_8x8.png

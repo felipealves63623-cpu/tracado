@@ -1,0 +1,12 @@
+Recurso: polyhaven-pine-forest
+Repositório de origem: https://github.com/BabylonJS/Assets
+Commit: d2928c96a2052ca2e75dc74292da4d2511d9a111
+Página: https://github.com/BabylonJS/Assets/tree/d2928c96a2052ca2e75dc74292da4d2511d9a111/meshes/PineForest
+Licença: CC0 1.0 (domínio público). Uso livre, inclusive comercial, sem exigir crédito.
+Autor: Poly Haven
+Atenção: Mais de 10 milhões de triângulos contando repetições.
+
+Arquivos e endereço de origem:
+CENARIOS/polyhaven-pine-forest/LICENSE.txt  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/meshes/PineForest/LICENSE.txt
+CENARIOS/polyhaven-pine-forest/pine-forest-ruins-f35-b10-casters.glb  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/meshes/PineForest/pine-forest-ruins-f35-b10-casters.glb
+CENARIOS/polyhaven-pine-forest/pine-forest-ruins-f35-b10.glb  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/meshes/PineForest/pine-forest-ruins-f35-b10.glb

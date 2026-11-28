@@ -1,0 +1,10 @@
+Recurso: khronos-pintura-verniz
+Repositório de origem: https://github.com/KhronosGroup/glTF-Sample-Assets
+Commit: e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea
+Página: https://github.com/KhronosGroup/glTF-Sample-Assets/tree/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/ClearCoatCarPaint/glTF-Binary
+Licença: CC0 1.0 (domínio público). Uso livre, inclusive comercial, sem exigir crédito.
+Autor: Eric Chadwick
+
+Arquivos e endereço de origem:
+TEXTURAS_PBR/khronos-pintura-verniz/_origem/LICENSE.md  <-  https://github.com/KhronosGroup/glTF-Sample-Assets/raw/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/ClearCoatCarPaint/LICENSE.md
+TEXTURAS_PBR/khronos-pintura-verniz/ClearCoatCarPaint.glb  <-  https://github.com/KhronosGroup/glTF-Sample-Assets/raw/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/ClearCoatCarPaint/glTF-Binary/ClearCoatCarPaint.glb

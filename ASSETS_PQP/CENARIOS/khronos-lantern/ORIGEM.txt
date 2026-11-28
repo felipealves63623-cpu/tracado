@@ -1,0 +1,10 @@
+Recurso: khronos-lantern
+Repositório de origem: https://github.com/KhronosGroup/glTF-Sample-Assets
+Commit: e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea
+Página: https://github.com/KhronosGroup/glTF-Sample-Assets/tree/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/Lantern/glTF-Binary
+Licença: CC0 1.0 (domínio público). Uso livre, inclusive comercial, sem exigir crédito.
+Autor: Microsoft e Frank Galligan
+
+Arquivos e endereço de origem:
+CENARIOS/khronos-lantern/_origem/LICENSE.md  <-  https://github.com/KhronosGroup/glTF-Sample-Assets/raw/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/Lantern/LICENSE.md
+CENARIOS/khronos-lantern/Lantern.glb  <-  https://github.com/KhronosGroup/glTF-Sample-Assets/raw/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/Lantern/glTF-Binary/Lantern.glb

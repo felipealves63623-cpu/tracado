@@ -1,0 +1,15 @@
+Recurso: babylon-fogo-faiscas
+Repositório de origem: https://github.com/BabylonJS/Assets
+Commit: d2928c96a2052ca2e75dc74292da4d2511d9a111
+Página: https://github.com/BabylonJS/Assets/tree/d2928c96a2052ca2e75dc74292da4d2511d9a111
+Licença: CC BY 4.0 (padrão do repositório Babylon.js Assets). O repositório aplica CC BY 4.0 salvo aviso em contrário na pasta. Dê crédito ao Babylon.js.
+Autor: Babylon.js Assets
+
+Arquivos e endereço de origem:
+PARTICULAS/babylon-fogo-faiscas/_origem/LICENSE  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/LICENSE
+PARTICULAS/babylon-fogo-faiscas/particles/systems/fire.json  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/particles/systems/fire.json
+PARTICULAS/babylon-fogo-faiscas/particles/textures/fire/Fire_SpriteSheet1_8x8.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/particles/textures/fire/Fire_SpriteSheet1_8x8.png
+PARTICULAS/babylon-fogo-faiscas/particles/textures/fire/Fire_SpriteSheet2_8x8.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/particles/textures/fire/Fire_SpriteSheet2_8x8.png
+PARTICULAS/babylon-fogo-faiscas/particles/textures/fire/Fire_SpriteSheet3_8x8.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/particles/textures/fire/Fire_SpriteSheet3_8x8.png
+PARTICULAS/babylon-fogo-faiscas/particles/textures/fire/sparks.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/particles/textures/fire/sparks.png
+PARTICULAS/babylon-fogo-faiscas/textures/sparkStretched.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/textures/sparkStretched.png

@@ -1,0 +1,20 @@
+Recurso: kaykit-carros
+Repositório de origem: https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0
+Commit: 63976910ca04d16f0fc531b9c614244be8128713
+Página: https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/tree/63976910ca04d16f0fc531b9c614244be8128713/addons/kaykit_city_builder_bits/Assets/gltf
+Licença: CC0 1.0 (domínio público). Uso livre, inclusive comercial, sem exigir crédito.
+Autor: Kay Lousberg
+
+Arquivos e endereço de origem:
+CARROS/kaykit-carros/_origem/LICENSE.txt  <-  https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/raw/63976910ca04d16f0fc531b9c614244be8128713/LICENSE.txt
+CARROS/kaykit-carros/car_hatchback.bin  <-  https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/raw/63976910ca04d16f0fc531b9c614244be8128713/addons/kaykit_city_builder_bits/Assets/gltf/car_hatchback.bin
+CARROS/kaykit-carros/car_hatchback.gltf  <-  https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/raw/63976910ca04d16f0fc531b9c614244be8128713/addons/kaykit_city_builder_bits/Assets/gltf/car_hatchback.gltf
+CARROS/kaykit-carros/car_police.bin  <-  https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/raw/63976910ca04d16f0fc531b9c614244be8128713/addons/kaykit_city_builder_bits/Assets/gltf/car_police.bin
+CARROS/kaykit-carros/car_police.gltf  <-  https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/raw/63976910ca04d16f0fc531b9c614244be8128713/addons/kaykit_city_builder_bits/Assets/gltf/car_police.gltf
+CARROS/kaykit-carros/car_sedan.bin  <-  https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/raw/63976910ca04d16f0fc531b9c614244be8128713/addons/kaykit_city_builder_bits/Assets/gltf/car_sedan.bin
+CARROS/kaykit-carros/car_sedan.gltf  <-  https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/raw/63976910ca04d16f0fc531b9c614244be8128713/addons/kaykit_city_builder_bits/Assets/gltf/car_sedan.gltf
+CARROS/kaykit-carros/car_stationwagon.bin  <-  https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/raw/63976910ca04d16f0fc531b9c614244be8128713/addons/kaykit_city_builder_bits/Assets/gltf/car_stationwagon.bin
+CARROS/kaykit-carros/car_stationwagon.gltf  <-  https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/raw/63976910ca04d16f0fc531b9c614244be8128713/addons/kaykit_city_builder_bits/Assets/gltf/car_stationwagon.gltf
+CARROS/kaykit-carros/car_taxi.bin  <-  https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/raw/63976910ca04d16f0fc531b9c614244be8128713/addons/kaykit_city_builder_bits/Assets/gltf/car_taxi.bin
+CARROS/kaykit-carros/car_taxi.gltf  <-  https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/raw/63976910ca04d16f0fc531b9c614244be8128713/addons/kaykit_city_builder_bits/Assets/gltf/car_taxi.gltf
+CARROS/kaykit-carros/citybits_texture.png  <-  https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0/raw/63976910ca04d16f0fc531b9c614244be8128713/addons/kaykit_city_builder_bits/Assets/gltf/citybits_texture.png

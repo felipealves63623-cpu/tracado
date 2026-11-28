@@ -1,0 +1,14 @@
+Recurso: cgbookcase-cascalho
+Repositório de origem: https://github.com/google/filament
+Commit: 863e7d72420e99f4efbed8cafa6a343f3407018d
+Página: https://github.com/google/filament/tree/863e7d72420e99f4efbed8cafa6a343f3407018d/third_party/textures/Sandy_gravel_01
+Licença: CC0 1.0 (domínio público). Uso livre, inclusive comercial, sem exigir crédito.
+Autor: cgbookcase (cópia no Google Filament)
+
+Arquivos e endereço de origem:
+TEXTURAS_PBR/cgbookcase-cascalho/_origem/CC0.html  <-  https://github.com/google/filament/raw/863e7d72420e99f4efbed8cafa6a343f3407018d/third_party/textures/CC0.html
+TEXTURAS_PBR/cgbookcase-cascalho/Sandy_gravel_01_AO.png  <-  https://github.com/google/filament/raw/863e7d72420e99f4efbed8cafa6a343f3407018d/third_party/textures/Sandy_gravel_01/Sandy_gravel_01_AO.png
+TEXTURAS_PBR/cgbookcase-cascalho/Sandy_gravel_01_Color.png  <-  https://github.com/google/filament/raw/863e7d72420e99f4efbed8cafa6a343f3407018d/third_party/textures/Sandy_gravel_01/Sandy_gravel_01_Color.png
+TEXTURAS_PBR/cgbookcase-cascalho/Sandy_gravel_01_Normal.png  <-  https://github.com/google/filament/raw/863e7d72420e99f4efbed8cafa6a343f3407018d/third_party/textures/Sandy_gravel_01/Sandy_gravel_01_Normal.png
+TEXTURAS_PBR/cgbookcase-cascalho/Sandy_gravel_01_Roughness.png  <-  https://github.com/google/filament/raw/863e7d72420e99f4efbed8cafa6a343f3407018d/third_party/textures/Sandy_gravel_01/Sandy_gravel_01_Roughness.png
+TEXTURAS_PBR/cgbookcase-cascalho/_origem/URL.txt  <-  https://github.com/google/filament/raw/863e7d72420e99f4efbed8cafa6a343f3407018d/third_party/textures/URL.txt

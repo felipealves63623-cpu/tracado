@@ -1,0 +1,11 @@
+Recurso: hdri-noon_grass_2k
+Repositório de origem: https://github.com/google/filament
+Commit: 863e7d72420e99f4efbed8cafa6a343f3407018d
+Página: https://github.com/google/filament/tree/863e7d72420e99f4efbed8cafa6a343f3407018d/third_party/environments
+Licença: CC0 1.0 (domínio público). Uso livre, inclusive comercial, sem exigir crédito.
+Autor: Poly Haven (origem HDRI Haven)
+
+Arquivos e endereço de origem:
+HDRI/hdri-noon_grass_2k/CC0.html  <-  https://github.com/google/filament/raw/863e7d72420e99f4efbed8cafa6a343f3407018d/third_party/environments/CC0.html
+HDRI/hdri-noon_grass_2k/URL.txt  <-  https://github.com/google/filament/raw/863e7d72420e99f4efbed8cafa6a343f3407018d/third_party/environments/URL.txt
+HDRI/hdri-noon_grass_2k/noon_grass_2k.hdr  <-  https://github.com/google/filament/raw/863e7d72420e99f4efbed8cafa6a343f3407018d/third_party/environments/noon_grass_2k.hdr

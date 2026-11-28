@@ -1,0 +1,12 @@
+Recurso: kenney-fumaca
+Repositório de origem: https://github.com/KenneyNL/Starter-Kit-Racing
+Commit: 2f2e5f2646dda89cb21d4e8539bab60c6e955dc8
+Página: https://github.com/KenneyNL/Starter-Kit-Racing/tree/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8/sprites
+Licença: MIT. Uso comercial permitido; mantenha o aviso de licença.
+Autor: Kenney
+Atenção: O README cita CC0 para modelos e sons; para esta imagem vale a licença MIT do repositório.
+
+Arquivos e endereço de origem:
+PARTICULAS/kenney-fumaca/_origem/LICENSE  <-  https://github.com/KenneyNL/Starter-Kit-Racing/raw/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8/LICENSE
+PARTICULAS/kenney-fumaca/_origem/README.md  <-  https://github.com/KenneyNL/Starter-Kit-Racing/raw/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8/README.md
+PARTICULAS/kenney-fumaca/smoke.png  <-  https://github.com/KenneyNL/Starter-Kit-Racing/raw/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8/sprites/smoke.png

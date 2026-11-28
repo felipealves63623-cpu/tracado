@@ -1,0 +1,12 @@
+Recurso: babylon-rastro
+Repositório de origem: https://github.com/BabylonJS/Assets
+Commit: d2928c96a2052ca2e75dc74292da4d2511d9a111
+Página: https://github.com/BabylonJS/Assets/tree/d2928c96a2052ca2e75dc74292da4d2511d9a111/textures
+Licença: CC BY 4.0 (padrão do repositório Babylon.js Assets). O repositório aplica CC BY 4.0 salvo aviso em contrário na pasta. Dê crédito ao Babylon.js.
+Autor: Babylon.js Assets
+
+Arquivos e endereço de origem:
+PARTICULAS/babylon-rastro/_origem/LICENSE  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/LICENSE
+PARTICULAS/babylon-rastro/cloud.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/textures/cloud.png
+PARTICULAS/babylon-rastro/impact.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/textures/impact.png
+PARTICULAS/babylon-rastro/trail.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/textures/trail.png

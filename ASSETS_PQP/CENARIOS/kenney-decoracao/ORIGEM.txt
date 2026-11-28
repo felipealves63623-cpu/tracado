@@ -1,0 +1,14 @@
+Recurso: kenney-decoracao
+Repositório de origem: https://github.com/KenneyNL/Starter-Kit-Racing
+Commit: 2f2e5f2646dda89cb21d4e8539bab60c6e955dc8
+Página: https://github.com/KenneyNL/Starter-Kit-Racing/tree/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8/models
+Licença: CC0 1.0 (domínio público). Uso livre, inclusive comercial, sem exigir crédito.
+Autor: Kenney
+
+Arquivos e endereço de origem:
+CENARIOS/kenney-decoracao/_origem/LICENSE  <-  https://github.com/KenneyNL/Starter-Kit-Racing/raw/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8/LICENSE
+CENARIOS/kenney-decoracao/_origem/README.md  <-  https://github.com/KenneyNL/Starter-Kit-Racing/raw/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8/README.md
+CENARIOS/kenney-decoracao/Textures/colormap.png  <-  https://github.com/KenneyNL/Starter-Kit-Racing/raw/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8/models/Textures/colormap.png
+CENARIOS/kenney-decoracao/decoration-empty.glb  <-  https://github.com/KenneyNL/Starter-Kit-Racing/raw/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8/models/decoration-empty.glb
+CENARIOS/kenney-decoracao/decoration-forest.glb  <-  https://github.com/KenneyNL/Starter-Kit-Racing/raw/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8/models/decoration-forest.glb
+CENARIOS/kenney-decoracao/decoration-tents.glb  <-  https://github.com/KenneyNL/Starter-Kit-Racing/raw/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8/models/decoration-tents.glb

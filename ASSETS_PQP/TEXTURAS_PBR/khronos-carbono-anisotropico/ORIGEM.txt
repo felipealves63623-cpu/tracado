@@ -1,0 +1,10 @@
+Recurso: khronos-carbono-anisotropico
+Repositório de origem: https://github.com/KhronosGroup/glTF-Sample-Assets
+Commit: e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea
+Página: https://github.com/KhronosGroup/glTF-Sample-Assets/tree/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/CarbonFibre/glTF-Binary
+Licença: CC BY 4.0. Uso comercial permitido com crédito ao autor.
+Autor: Eric Chadwick, Wayfair
+
+Arquivos e endereço de origem:
+TEXTURAS_PBR/khronos-carbono-anisotropico/_origem/LICENSE.md  <-  https://github.com/KhronosGroup/glTF-Sample-Assets/raw/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/CarbonFibre/LICENSE.md
+TEXTURAS_PBR/khronos-carbono-anisotropico/CarbonFibre.glb  <-  https://github.com/KhronosGroup/glTF-Sample-Assets/raw/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/CarbonFibre/glTF-Binary/CarbonFibre.glb

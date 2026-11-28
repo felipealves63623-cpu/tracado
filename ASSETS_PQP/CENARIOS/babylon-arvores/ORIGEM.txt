@@ -1,0 +1,16 @@
+Recurso: babylon-arvores
+Repositório de origem: https://github.com/BabylonJS/Assets
+Commit: d2928c96a2052ca2e75dc74292da4d2511d9a111
+Página: https://github.com/BabylonJS/Assets/tree/d2928c96a2052ca2e75dc74292da4d2511d9a111/meshes/Trees
+Licença: CC BY 4.0 (padrão do repositório Babylon.js Assets). O repositório aplica CC BY 4.0 salvo aviso em contrário na pasta. Dê crédito ao Babylon.js.
+Autor: Babylon.js Assets
+
+Arquivos e endereço de origem:
+CENARIOS/babylon-arvores/_origem/LICENSE  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/LICENSE
+CENARIOS/babylon-arvores/BroadleafBark.jpg  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/meshes/Trees/BroadleafBark.jpg
+CENARIOS/babylon-arvores/BroadleafBark_Normal.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/meshes/Trees/BroadleafBark_Normal.png
+CENARIOS/babylon-arvores/Broadleaf_Desktop_Atlas.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/meshes/Trees/Broadleaf_Desktop_Atlas.png
+CENARIOS/babylon-arvores/Broadleaf_Desktop_Atlas_Billboards.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/meshes/Trees/Broadleaf_Desktop_Atlas_Billboards.png
+CENARIOS/babylon-arvores/Broadleaf_Desktop_Atlas_Billboards_Normal.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/meshes/Trees/Broadleaf_Desktop_Atlas_Billboards_Normal.png
+CENARIOS/babylon-arvores/Broadleaf_Desktop_Atlas_Normal.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/meshes/Trees/Broadleaf_Desktop_Atlas_Normal.png
+CENARIOS/babylon-arvores/rawtrees.babylon  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/meshes/Trees/rawtrees.babylon

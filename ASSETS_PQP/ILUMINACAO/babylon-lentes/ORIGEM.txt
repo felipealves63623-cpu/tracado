@@ -1,0 +1,13 @@
+Recurso: babylon-lentes
+Repositório de origem: https://github.com/BabylonJS/Assets
+Commit: d2928c96a2052ca2e75dc74292da4d2511d9a111
+Página: https://github.com/BabylonJS/Assets/tree/d2928c96a2052ca2e75dc74292da4d2511d9a111/textures
+Licença: CC BY 4.0 (padrão do repositório Babylon.js Assets). O repositório aplica CC BY 4.0 salvo aviso em contrário na pasta. Dê crédito ao Babylon.js.
+Autor: Babylon.js Assets
+
+Arquivos e endereço de origem:
+ILUMINACAO/babylon-lentes/_origem/LICENSE  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/LICENSE
+ILUMINACAO/babylon-lentes/Flare2.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/textures/Flare2.png
+ILUMINACAO/babylon-lentes/lensdirt.jpg  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/textures/lensdirt.jpg
+ILUMINACAO/babylon-lentes/lensflaredirt.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/textures/lensflaredirt.png
+ILUMINACAO/babylon-lentes/lensstar.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/textures/lensstar.png

@@ -1,0 +1,10 @@
+Recurso: khronos-cone
+Repositório de origem: https://github.com/KhronosGroup/glTF-Sample-Assets
+Commit: e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea
+Página: https://github.com/KhronosGroup/glTF-Sample-Assets/tree/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/TrafficCone/glTF-Binary
+Licença: CC BY 4.0. Uso comercial permitido com crédito ao autor.
+Autor: hinndia; asfalto de Rob Tuytel (Poly Haven)
+
+Arquivos e endereço de origem:
+CENARIOS/khronos-cone/_origem/LICENSE.md  <-  https://github.com/KhronosGroup/glTF-Sample-Assets/raw/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/TrafficCone/LICENSE.md
+CENARIOS/khronos-cone/TrafficCone.glb  <-  https://github.com/KhronosGroup/glTF-Sample-Assets/raw/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/TrafficCone/glTF-Binary/TrafficCone.glb

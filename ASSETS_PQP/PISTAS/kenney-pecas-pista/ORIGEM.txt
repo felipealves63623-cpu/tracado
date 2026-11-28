@@ -1,0 +1,18 @@
+Recurso: kenney-pecas-pista
+Repositório de origem: https://github.com/KenneyNL/Starter-Kit-Racing
+Commit: 2f2e5f2646dda89cb21d4e8539bab60c6e955dc8
+Página: https://github.com/KenneyNL/Starter-Kit-Racing/tree/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8/models
+Licença: CC0 1.0 (domínio público). Uso livre, inclusive comercial, sem exigir crédito.
+Autor: Kenney
+
+Arquivos e endereço de origem:
+PISTAS/kenney-pecas-pista/_origem/LICENSE  <-  https://github.com/KenneyNL/Starter-Kit-Racing/raw/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8/LICENSE
+PISTAS/kenney-pecas-pista/_origem/README.md  <-  https://github.com/KenneyNL/Starter-Kit-Racing/raw/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8/README.md
+PISTAS/kenney-pecas-pista/Textures/colormap.png  <-  https://github.com/KenneyNL/Starter-Kit-Racing/raw/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8/models/Textures/colormap.png
+PISTAS/kenney-pecas-pista/collision-track-corner.fbx  <-  https://github.com/KenneyNL/Starter-Kit-Racing/raw/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8/models/collision-track-corner.fbx
+PISTAS/kenney-pecas-pista/collision-track-straight.fbx  <-  https://github.com/KenneyNL/Starter-Kit-Racing/raw/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8/models/collision-track-straight.fbx
+PISTAS/kenney-pecas-pista/track-bump.glb  <-  https://github.com/KenneyNL/Starter-Kit-Racing/raw/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8/models/track-bump.glb
+PISTAS/kenney-pecas-pista/track-corner.glb  <-  https://github.com/KenneyNL/Starter-Kit-Racing/raw/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8/models/track-corner.glb
+PISTAS/kenney-pecas-pista/track-finish.glb  <-  https://github.com/KenneyNL/Starter-Kit-Racing/raw/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8/models/track-finish.glb
+PISTAS/kenney-pecas-pista/track-straight.glb  <-  https://github.com/KenneyNL/Starter-Kit-Racing/raw/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8/models/track-straight.glb
+PISTAS/kenney-pecas-pista/track-tents.glb  <-  https://github.com/KenneyNL/Starter-Kit-Racing/raw/2f2e5f2646dda89cb21d4e8539bab60c6e955dc8/models/track-tents.glb

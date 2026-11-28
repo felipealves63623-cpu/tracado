@@ -1,0 +1,11 @@
+Recurso: lib-n8ao
+Repositório de origem: https://github.com/N8python/n8ao
+Commit: 959a536ab44a945aedc4c3c742f2b4d6bb2b80a9
+Página: https://github.com/N8python/n8ao/tree/959a536ab44a945aedc4c3c742f2b4d6bb2b80a9/dist
+Licença: CC0 1.0 (domínio público). Uso livre, inclusive comercial, sem exigir crédito.
+Autor: N8python
+
+Arquivos e endereço de origem:
+ILUMINACAO/lib-n8ao/_origem/LICENSE  <-  https://github.com/N8python/n8ao/raw/959a536ab44a945aedc4c3c742f2b4d6bb2b80a9/LICENSE
+ILUMINACAO/lib-n8ao/_origem/README.md  <-  https://github.com/N8python/n8ao/raw/959a536ab44a945aedc4c3c742f2b4d6bb2b80a9/README.md
+ILUMINACAO/lib-n8ao/N8AO.js  <-  https://github.com/N8python/n8ao/raw/959a536ab44a945aedc4c3c742f2b4d6bb2b80a9/dist/N8AO.js

@@ -1,0 +1,14 @@
+Recurso: babylon-fibra-carbono
+Repositório de origem: https://github.com/BabylonJS/Assets
+Commit: d2928c96a2052ca2e75dc74292da4d2511d9a111
+Página: https://github.com/BabylonJS/Assets/tree/d2928c96a2052ca2e75dc74292da4d2511d9a111/meshes/ClearCoatShaderBall
+Licença: CC BY 4.0 (padrão do repositório Babylon.js Assets). O repositório aplica CC BY 4.0 salvo aviso em contrário na pasta. Dê crédito ao Babylon.js.
+Autor: Babylon.js Assets
+
+Arquivos e endereço de origem:
+TEXTURAS_PBR/babylon-fibra-carbono/_origem/LICENSE  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/LICENSE
+TEXTURAS_PBR/babylon-fibra-carbono/CarbonFiber_basecolor.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/meshes/ClearCoatShaderBall/CarbonFiber_basecolor.png
+TEXTURAS_PBR/babylon-fibra-carbono/CarbonFiber_clearcoat.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/meshes/ClearCoatShaderBall/CarbonFiber_clearcoat.png
+TEXTURAS_PBR/babylon-fibra-carbono/CarbonFiber_clearcoat_normal.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/meshes/ClearCoatShaderBall/CarbonFiber_clearcoat_normal.png
+TEXTURAS_PBR/babylon-fibra-carbono/CarbonFiber_normal.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/meshes/ClearCoatShaderBall/CarbonFiber_normal.png
+TEXTURAS_PBR/babylon-fibra-carbono/CarbonFiber_orm.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/meshes/ClearCoatShaderBall/CarbonFiber_orm.png

@@ -1,0 +1,14 @@
+Recurso: babylon-explosao
+Repositório de origem: https://github.com/BabylonJS/Assets
+Commit: d2928c96a2052ca2e75dc74292da4d2511d9a111
+Página: https://github.com/BabylonJS/Assets/tree/d2928c96a2052ca2e75dc74292da4d2511d9a111/particles
+Licença: CC BY 4.0 (padrão do repositório Babylon.js Assets). O repositório aplica CC BY 4.0 salvo aviso em contrário na pasta. Dê crédito ao Babylon.js.
+Autor: Babylon.js Assets
+
+Arquivos e endereço de origem:
+PARTICULAS/babylon-explosao/_origem/LICENSE  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/LICENSE
+PARTICULAS/babylon-explosao/systems/explosion.json  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/particles/systems/explosion.json
+PARTICULAS/babylon-explosao/textures/explosion/FlameBlastSpriteSheet.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/particles/textures/explosion/FlameBlastSpriteSheet.png
+PARTICULAS/babylon-explosao/textures/explosion/Flare.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/particles/textures/explosion/Flare.png
+PARTICULAS/babylon-explosao/textures/explosion/FlashParticle.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/particles/textures/explosion/FlashParticle.png
+PARTICULAS/babylon-explosao/textures/explosion/Smoke_SpriteSheet_8x8.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/particles/textures/explosion/Smoke_SpriteSheet_8x8.png

@@ -1,0 +1,10 @@
+Recurso: hdri-harties_cliff_view_4k
+Repositório de origem: https://github.com/BabylonJS/Assets
+Commit: d2928c96a2052ca2e75dc74292da4d2511d9a111
+Página: https://github.com/BabylonJS/Assets/tree/d2928c96a2052ca2e75dc74292da4d2511d9a111/ibl/harties_cliff_view
+Licença: CC0 1.0 (domínio público). Uso livre, inclusive comercial, sem exigir crédito.
+Autor: Dimitrios Savva e Jarod Guest, Poly Haven
+
+Arquivos e endereço de origem:
+HDRI/hdri-harties_cliff_view_4k/LICENSE.md  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/ibl/harties_cliff_view/LICENSE.md
+HDRI/hdri-harties_cliff_view_4k/harties_cliff_view_4k.hdr  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/ibl/harties_cliff_view/harties_cliff_view_4k.hdr

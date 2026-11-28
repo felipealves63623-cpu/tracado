@@ -1,0 +1,10 @@
+Recurso: hdri-evening_road_01_puresky_1k
+Repositório de origem: https://github.com/BabylonJS/Assets
+Commit: d2928c96a2052ca2e75dc74292da4d2511d9a111
+Página: https://github.com/BabylonJS/Assets/tree/d2928c96a2052ca2e75dc74292da4d2511d9a111/ibl
+Licença: CC0 1.0 (domínio público). Uso livre, inclusive comercial, sem exigir crédito.
+Autor: Poly Haven
+
+Arquivos e endereço de origem:
+HDRI/hdri-evening_road_01_puresky_1k/_origem/LICENSE  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/LICENSE
+HDRI/hdri-evening_road_01_puresky_1k/evening_road_01_puresky_1k.hdr  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/ibl/evening_road_01_puresky_1k.hdr

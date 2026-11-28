@@ -1,0 +1,11 @@
+Recurso: ruido-azul
+Repositório de origem: https://github.com/BabylonJS/Assets
+Commit: d2928c96a2052ca2e75dc74292da4d2511d9a111
+Página: https://github.com/BabylonJS/Assets/tree/d2928c96a2052ca2e75dc74292da4d2511d9a111/core/blue_noise
+Licença: CC0 1.0 (domínio público). Uso livre, inclusive comercial, sem exigir crédito.
+Autor: Christoph Peters
+
+Arquivos e endereço de origem:
+ILUMINACAO/ruido-azul/LICENSE.md  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/core/blue_noise/LICENSE.md
+ILUMINACAO/ruido-azul/blue_noise_rgb.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/core/blue_noise/blue_noise_rgb.png
+ILUMINACAO/ruido-azul/blue_noise_rgb_16bit.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/core/blue_noise/blue_noise_rgb_16bit.png

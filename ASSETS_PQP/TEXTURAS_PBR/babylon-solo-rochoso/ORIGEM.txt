@@ -1,0 +1,12 @@
+Recurso: babylon-solo-rochoso
+Repositório de origem: https://github.com/BabylonJS/Assets
+Commit: d2928c96a2052ca2e75dc74292da4d2511d9a111
+Página: https://github.com/BabylonJS/Assets/tree/d2928c96a2052ca2e75dc74292da4d2511d9a111/textures
+Licença: CC BY 4.0 (padrão do repositório Babylon.js Assets). O repositório aplica CC BY 4.0 salvo aviso em contrário na pasta. Dê crédito ao Babylon.js.
+Autor: Babylon.js Assets
+
+Arquivos e endereço de origem:
+TEXTURAS_PBR/babylon-solo-rochoso/_origem/LICENSE  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/LICENSE
+TEXTURAS_PBR/babylon-solo-rochoso/rockyGround_basecolor.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/textures/rockyGround_basecolor.png
+TEXTURAS_PBR/babylon-solo-rochoso/rockyGround_metalRough.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/textures/rockyGround_metalRough.png
+TEXTURAS_PBR/babylon-solo-rochoso/rockyGround_normal.png  <-  https://github.com/BabylonJS/Assets/raw/d2928c96a2052ca2e75dc74292da4d2511d9a111/textures/rockyGround_normal.png

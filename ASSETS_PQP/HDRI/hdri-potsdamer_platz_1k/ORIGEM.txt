@@ -1,0 +1,10 @@
+Recurso: hdri-potsdamer_platz_1k
+Repositório de origem: https://github.com/pmndrs/drei-assets
+Commit: 456060a26bbeb8fdf79326f224b6d99b8bcce736
+Página: https://github.com/pmndrs/drei-assets/tree/456060a26bbeb8fdf79326f224b6d99b8bcce736/hdri
+Licença: CC0 1.0 (domínio público). Uso livre, inclusive comercial, sem exigir crédito.
+Autor: Poly Haven (origem HDRI Haven)
+
+Arquivos e endereço de origem:
+HDRI/hdri-potsdamer_platz_1k/_origem/README.md  <-  https://github.com/pmndrs/drei-assets/raw/456060a26bbeb8fdf79326f224b6d99b8bcce736/README.md
+HDRI/hdri-potsdamer_platz_1k/potsdamer_platz_1k.hdr  <-  https://github.com/pmndrs/drei-assets/raw/456060a26bbeb8fdf79326f224b6d99b8bcce736/hdri/potsdamer_platz_1k.hdr

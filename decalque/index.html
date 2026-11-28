@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#101216">
+<title>Decalque pela câmera</title>
+<style>
+/* Camera tool: dark chrome so the live image stays the focus, one warm yellow accent that reads on white paper. */
+:root{
+  --bg:#101216; --panel:#171a20; --raise:#1f242c; --line:rgba(255,255,255,.12);
+  --ink:#f3f5f8; --mut:#9aa4b2; --acc:#ffd23f; --acc-ink:#1a1500;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden;overscroll-behavior:none;
+  font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,input{font:inherit;color:inherit}
+button{touch-action:manipulation;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* camera + layers */
+#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#0b0c0f}
+canvas.layer{position:fixed;inset:0;width:100%;height:100%;display:block}
+#imgc{pointer-events:none}
+#ui{touch-action:none}
+
+/* top bar */
+.top{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:calc(10px + env(safe-area-inset-top)) 12px 20px;background:linear-gradient(rgba(0,0,0,.55),transparent);pointer-events:none}
+.top>*{pointer-events:auto}
+.pill{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-radius:21px;border:1px solid var(--line);
+  background:rgba(20,22,27,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-weight:600}
+.pill.icon{width:42px;padding:0;justify-content:center}
+.pill svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.chip{padding:9px 14px;border-radius:21px;background:rgba(20,22,27,.8);border:1px solid var(--line);font-weight:600;
+  font-variant-numeric:tabular-nums;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#bDock svg{transition:transform .2s}
+#bDock[aria-expanded=false] svg{transform:rotate(180deg)}
+
+/* bottom dock */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:12px 10px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(12,14,18,.86);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border-top:1px solid var(--line);border-radius:20px 20px 0 0}
+.opac{display:flex;align-items:center;gap:12px;padding:0 8px 6px}
+.opac label{color:var(--mut);font-size:13px;white-space:nowrap}
+.opac input{flex:1;min-width:0}
+.opac b{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{accent-color:var(--acc);height:30px;margin:0}
+.tools{display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
+.tool{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 7px;border:0;background:none;border-radius:12px;font-size:11px}
+.tool svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tool[aria-pressed=true]{background:rgba(255,210,63,.16);color:var(--acc)}
+.tool .slash{opacity:0}
+#tShow[aria-pressed=false] .slash{opacity:1}
+
+/* messages */
+.toast{position:fixed;z-index:12;left:50%;top:calc(76px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:min(88vw,420px);
+  padding:11px 16px;border-radius:14px;background:rgba(18,20,25,.94);border:1px solid var(--line);text-align:center;font-size:14px;pointer-events:none}
+.nocam{position:fixed;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86vw,360px);padding:20px;border-radius:18px;
+  background:rgba(18,20,25,.94);border:1px solid var(--line);text-align:center;pointer-events:none}
+.nocam h2{margin:0 0 8px;font-size:18px}
+.nocam p{margin:0 0 14px;color:var(--mut);font-size:14px}
+.nocam button{pointer-events:auto}
+
+/* settings sheet */
+.sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.62)}
+.panel{width:100%;max-width:560px;max-height:94vh;max-height:94dvh;overflow:auto;overscroll-behavior:contain;background:var(--panel);
+  border-radius:24px 24px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.5);
+  -webkit-user-select:text;user-select:text}
+.panel h1{margin:0 0 4px;font-size:24px;letter-spacing:-.01em;text-wrap:balance}
+.panel .lead{margin:0 0 6px;color:var(--mut)}
+.panel section{padding:16px 0;border-top:1px solid var(--line)}
+.panel section:first-of-type{margin-top:12px}
+.panel h2{margin:0 0 10px;font-size:15px;font-weight:700}
+.help{margin:8px 0 0;color:var(--mut);font-size:13px}
+
+.pick{display:flex;gap:14px;align-items:center}
+.prevbox{flex:none;width:156px;height:156px;display:grid;place-items:center;background:#0d0f13;border-radius:14px;border:1px solid var(--line)}
+#prev{display:block;background:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+.pick .col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.fname{color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:14px;border:1px solid var(--line);
+  background:var(--raise);font-weight:700;text-align:center}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn.primary:disabled{opacity:.4;cursor:not-allowed}
+.btn.wide{width:100%;min-height:54px;font-size:16px}
+
+.size{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end}
+.size label{display:block;font-size:13px;color:var(--mut)}
+.num{display:flex;align-items:center;margin-top:5px;padding:0 14px;background:var(--raise);border:1px solid var(--line);border-radius:14px}
+.num input{flex:1;min-width:0;width:100%;height:50px;background:none;border:0;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;-webkit-user-select:text;user-select:text}
+.num input:focus-visible{outline:none}
+.num:focus-within{border-color:var(--acc)}
+.num em{font-style:normal;color:var(--mut)}
+.swap{width:46px;height:52px;border-radius:14px;border:1px solid var(--line);background:var(--raise);font-size:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button,.seg button{border:0}
+.chips button{padding:9px 13px;border-radius:999px;background:var(--raise);border:1px solid var(--line);font-size:14px;font-weight:600}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+
+.seg{display:flex;gap:3px;padding:3px;background:var(--raise);border-radius:14px}
+.seg button{flex:1;min-height:44px;padding:0 6px;border-radius:11px;background:none;color:var(--mut);font-weight:700}
+.seg button[aria-pressed=true]{background:#343b47;color:var(--ink)}
+
+.opts{display:grid;gap:14px;margin-top:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.row>span{font-size:14px}
+.row input[type=range]{width:58%}
+.swatches{display:flex;gap:10px}
+.swatches button{width:34px;height:34px;border-radius:50%;border:3px solid transparent;box-shadow:0 0 0 1px var(--line)}
+.swatches button[aria-pressed=true]{border-color:var(--panel);box-shadow:0 0 0 3px var(--ink)}
+.check{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:44px}
+.check span small{display:block;color:var(--mut);font-size:12.5px}
+.check input{appearance:none;-webkit-appearance:none;flex:none;width:50px;height:30px;border-radius:15px;background:#3a414d;position:relative;transition:background .15s}
+.check input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
+.check input:checked{background:var(--acc)}
+.check input:checked::after{transform:translateX(20px)}
+.need{margin:10px 0 0;text-align:center;color:var(--mut);font-size:13px}
+
+@media (max-width:380px){
+  .prevbox{width:128px;height:128px}
+  .tool{font-size:10.5px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<video id="cam" playsinline muted autoplay></video>
+<canvas id="imgc" class="layer"></canvas>
+<canvas id="ui" class="layer"></canvas>
+
+<div id="nocam" class="nocam" hidden>
+  <h2>Câmera indisponível</h2>
+  <p id="nocamMsg"></p>
+  <button id="retry" class="btn primary" type="button">Tentar de novo</button>
+</div>
+
+<div id="top" class="top" hidden>
+  <button id="bSet" class="pill" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+    Ajustes
+  </button>
+  <span id="chip" class="chip">10 × 10 cm</span>
+  <button id="bDock" class="pill icon" type="button" aria-label="Mostrar ou ocultar os controles" aria-expanded="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+  </button>
+</div>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<div id="dock" class="dock" hidden>
+  <div class="opac">
+    <label for="opac">Desenho</label>
+    <input id="opac" type="range" min="5" max="100" step="1" aria-label="Opacidade do desenho">
+    <b id="opacV">60%</b>
+  </div>
+  <div class="tools">
+    <button id="tLock" class="tool" type="button" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      <span id="tLockT">Travar</span>
+    </button>
+    <button id="tGrid" class="tool" type="button" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></svg>
+      <span>Grade</span>
+    </button>
+    <button id="tRot" class="tool" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+      <span>Girar 90°</span>
+    </button>
+    <button id="tShow" class="tool" type="button" aria-pressed="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg>
+      <span>Ver</span>
+    </button>
+    <button id="tFit" class="tool" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      <span>Encaixar</span>
+    </button>
+    <button id="tFlip" class="tool" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>
+      <span>Câmera</span>
+    </button>
+  </div>
+</div>
+
+<div id="sheet" class="sheet">
+  <div class="panel" role="dialog" aria-labelledby="ttl">
+    <h1 id="ttl">Decalque pela câmera</h1>
+    <p class="lead">Escolha o desenho, diga o tamanho da sua tela em centímetros e copie o traço olhando pelo celular.</p>
+
+    <section>
+      <h2>Desenho</h2>
+      <div class="pick">
+        <div class="prevbox"><canvas id="prev" width="300" height="300" aria-label="Prévia do desenho no papel"></canvas></div>
+        <div class="col">
+          <label class="btn primary" for="file" id="fileBtn" tabindex="0" role="button">Escolher imagem</label>
+          <input id="file" class="vh" type="file" accept="image/*">
+          <span id="fname" class="fname">Nenhuma imagem escolhida</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Tamanho da sua tela</h2>
+      <div class="size">
+        <label for="inW">Largura
+          <span class="num"><input id="inW" type="number" inputmode="decimal" min="1" max="500" step="0.1"><em>cm</em></span>
+        </label>
+        <button id="swap" class="swap" type="button" aria-label="Trocar largura e altura">⇄</button>
+        <label for="inH">Altura
+          <span class="num"><input id="inH" type="number" inputmode="decimal" min="1" max="500" step="0.1"><em>cm</em></span>
+        </label>
+      </div>
+      <div id="presets" class="chips"></div>
+    </section>
+
+    <section>
+      <h2>Como a imagem se encaixa</h2>
+      <div id="segFit" class="seg" role="group" aria-label="Encaixe">
+        <button type="button" data-v="contain">Caber inteira</button>
+        <button type="button" data-v="cover">Preencher</button>
+        <button type="button" data-v="stretch">Esticar</button>
+      </div>
+      <p id="fitHelp" class="help"></p>
+    </section>
+
+    <section>
+      <h2>Aparência</h2>
+      <div id="segMode" class="seg" role="group" aria-label="Aparência">
+        <button type="button" data-v="orig">Original</button>
+        <button type="button" data-v="bw">Preto e branco</button>
+        <button type="button" data-v="edges">Contornos</button>
+      </div>
+      <p id="modeHelp" class="help"></p>
+      <div class="opts">
+        <div id="edgeOpts" class="opts" style="margin-top:0">
+          <div class="row"><span>Detalhe</span><input id="detail" type="range" min="0" max="100" step="1" aria-label="Detalhe dos contornos"></div>
+          <div class="row"><span>Espessura</span><input id="thick" type="range" min="1" max="3" step="1" aria-label="Espessura das linhas"></div>
+          <div class="row"><span>Cor da linha</span>
+            <div id="swatches" class="swatches">
+              <button type="button" data-c="#ff2d3d" style="background:#ff2d3d" aria-label="Vermelho"></button>
+              <button type="button" data-c="#1f6bff" style="background:#1f6bff" aria-label="Azul"></button>
+              <button type="button" data-c="#00a651" style="background:#00a651" aria-label="Verde"></button>
+              <button type="button" data-c="#111111" style="background:#111111" aria-label="Preto"></button>
+            </div>
+          </div>
+        </div>
+        <label id="multRow" class="check"><span>Branco do desenho fica transparente<small>O papel aparece por baixo, como numa mesa de luz.</small></span><input id="chkMult" type="checkbox"></label>
+        <label class="check"><span>Espelhar<small>Vira o desenho da esquerda para a direita.</small></span><input id="chkMirror" type="checkbox"></label>
+      </div>
+    </section>
+
+    <button id="go" class="btn primary wide" type="button" disabled>Abrir câmera</button>
+    <p id="needImg" class="need">Escolha uma imagem para continuar.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const fmt = n => (Math.round(n * 10) / 10).toString().replace('.', ',');
+
+const cam = $('#cam'), imgc = $('#imgc'), ui = $('#ui');
+const gI = imgc.getContext('2d'), gU = ui.getContext('2d');
+
+/* ---------- state ---------- */
+const KEYS = ['W','H','fit','mode','detail','thick','color','multiply','mirror','opacity','grid'];
+const S = {
+  W: 10, H: 10, fit: 'contain', mode: 'orig', detail: 55, thick: 2, color: '#ff2d3d',
+  multiply: true, mirror: false, opacity: 60, grid: false,
+  img: null, rot90: 0, show: true, lock: false, facing: 'environment',
+  uiOn: false, dockOn: true,
+  cx: 0, cy: 0, w: 0, angle: 0, touched: false
+};
+try {
+  const o = JSON.parse(localStorage.getItem('decalque.v1') || '{}');
+  KEYS.forEach(k => { if (k in o && typeof o[k] === typeof S[k]) S[k] = o[k]; });
+  if (!(S.W >= 1 && S.W <= 500 && S.H >= 1 && S.H <= 500)) { S.W = 10; S.H = 10; }
+} catch (e) {}
+const save = () => { try { const o = {}; KEYS.forEach(k => o[k] = S[k]); localStorage.setItem('decalque.v1', JSON.stringify(o)); } catch (e) {} };
+
+const FIT_HELP = {
+  contain: 'A imagem inteira cabe na proporção. Podem sobrar bordas vazias.',
+  cover: 'A imagem ocupa tudo. O que passar da proporção é cortado.',
+  stretch: 'A imagem é deformada para ocupar tudo, sem cortes nem bordas.'
+};
+const MODE_HELP = {
+  orig: 'Mostra a imagem como ela é.',
+  bw: 'Tira as cores e reforça o contraste. Fica mais fácil de ver sobre o papel.',
+  edges: 'Mostra só as linhas principais. É o melhor para fotos.'
+};
+const PRESETS = [[10,10,'10 × 10'],[10,15,'10 × 15'],[15,15,'15 × 15'],[20,20,'20 × 20'],[21,29.7,'A4']];
+
+/* ---------- image processing ---------- */
+let processed = null;
+
+function boxBlur(src, w, h) {
+  const tmp = new Float32Array(w * h), out = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    const o = y * w;
+    for (let x = 0; x < w; x++) {
+      const l = x > 0 ? x - 1 : 0, r = x < w - 1 ? x + 1 : w - 1;
+      tmp[o + x] = (src[o + l] + src[o + x] + src[o + r]) / 3;
+    }
+  }
+  for (let y = 0; y < h; y++) {
+    const u = (y > 0 ? y - 1 : 0) * w, c = y * w, d = (y < h - 1 ? y + 1 : h - 1) * w;
+    for (let x = 0; x < w; x++) out[c + x] = (tmp[u + x] + tmp[c + x] + tmp[d + x]) / 3;
+  }
+  return out;
+}
+function dilate(src, w, h, r) {
+  if (r <= 0) return src;
+  const tmp = new Float32Array(w * h), out = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    const o = y * w;
+    for (let x = 0; x < w; x++) {
+      let m = 0; const a = Math.max(0, x - r), b = Math.min(w - 1, x + r);
+      for (let k = a; k <= b; k++) { const v = src[o + k]; if (v > m) m = v; }
+      tmp[o + x] = m;
+    }
+  }
+  for (let y = 0; y < h; y++) {
+    const a = Math.max(0, y - r), b = Math.min(h - 1, y + r);
+    for (let x = 0; x < w; x++) {
+      let m = 0;
+      for (let k = a; k <= b; k++) { const v = tmp[k * w + x]; if (v > m) m = v; }
+      out[y * w + x] = m;
+    }
+  }
+  return out;
+}
+const hexRGB = c => { const n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+
+function build() {
+  if (!S.img) { processed = null; drawPreview(); render(); return; }
+  const ratio = S.W / S.H, MAX = 1200;
+  const pw = ratio >= 1 ? MAX : Math.max(2, Math.round(MAX * ratio));
+  const ph = ratio >= 1 ? Math.max(2, Math.round(MAX / ratio)) : MAX;
+  const c = document.createElement('canvas'); c.width = pw; c.height = ph;
+  const g = c.getContext('2d', { willReadFrequently: true });
+
+  const iw = S.img.naturalWidth, ih = S.img.naturalHeight, rot = S.rot90 & 1;
+  const sw = rot ? ih : iw, sh = rot ? iw : ih;
+  let dw, dh;
+  if (S.fit === 'stretch') { dw = pw; dh = ph; }
+  else { const k = S.fit === 'cover' ? Math.max(pw / sw, ph / sh) : Math.min(pw / sw, ph / sh); dw = sw * k; dh = sh * k; }
+  const dx = (pw - dw) / 2, dy = (ph - dh) / 2;
+
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.save();
+  g.translate(pw / 2, ph / 2);
+  if (S.mirror) g.scale(-1, 1);
+  g.rotate(S.rot90 * Math.PI / 2);
+  const uw = rot ? dh : dw, uh = rot ? dw : dh;
+  g.drawImage(S.img, -uw / 2, -uh / 2, uw, uh);
+  g.restore();
+
+  if (S.mode !== 'orig') {
+    const id = g.getImageData(0, 0, pw, ph), d = id.data, n = pw * ph;
+    const lum = new Float32Array(n);
+    for (let i = 0, p = 0; i < n; i++, p += 4) {
+      const a = d[p + 3] / 255;
+      lum[i] = (0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2]) * a + 255 * (1 - a);
+    }
+    if (S.mode === 'bw') {
+      const hist = new Uint32Array(256); let cnt = 0;
+      for (let i = 0, p = 3; i < n; i++, p += 4) if (d[p] > 128) { hist[lum[i] | 0]++; cnt++; }
+      let lo = 0, hi = 255, acc = 0;
+      for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= cnt * 0.01) { lo = v; break; } }
+      acc = 0;
+      for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc >= cnt * 0.01) { hi = v; break; } }
+      const sc = hi > lo + 8 ? 255 / (hi - lo) : 1;
+      for (let i = 0, p = 0; i < n; i++, p += 4) {
+        const v = clamp((lum[i] - lo) * sc, 0, 255);
+        d[p] = d[p + 1] = d[p + 2] = v;
+      }
+    } else {
+      const a = boxBlur(boxBlur(lum, pw, ph), pw, ph);
+      let al = new Float32Array(n);
+      const t = 300 * Math.pow(0.1, S.detail / 100), lo = t * 0.7, hi = t * 1.3;
+      for (let y = 1; y < ph - 1; y++) {
+        for (let x = 1; x < pw - 1; x++) {
+          const i = y * pw + x;
+          const gx = a[i - pw + 1] + 2 * a[i + 1] + a[i + pw + 1] - a[i - pw - 1] - 2 * a[i - 1] - a[i + pw - 1];
+          const gy = a[i + pw - 1] + 2 * a[i + pw] + a[i + pw + 1] - a[i - pw - 1] - 2 * a[i - pw] - a[i - pw + 1];
+          let s = (Math.sqrt(gx * gx + gy * gy) - lo) / (hi - lo);
+          s = s < 0 ? 0 : s > 1 ? 1 : s;
+          al[i] = s * s * (3 - 2 * s);
+        }
+      }
+      al = dilate(al, pw, ph, S.thick - 1);
+      const m = 6;
+      const x0 = Math.max(m, Math.ceil(dx) + m), x1 = Math.min(pw - m, Math.floor(dx + dw) - m);
+      const y0 = Math.max(m, Math.ceil(dy) + m), y1 = Math.min(ph - m, Math.floor(dy + dh) - m);
+      const [R, G, B] = hexRGB(S.color);
+      for (let y = 0; y < ph; y++) {
+        for (let x = 0; x < pw; x++) {
+          const i = y * pw + x, p = i * 4;
+          const inside = x >= x0 && x < x1 && y >= y0 && y < y1;
+          d[p] = R; d[p + 1] = G; d[p + 2] = B; d[p + 3] = inside ? al[i] * 255 : 0;
+        }
+      }
+    }
+    g.putImageData(id, 0, 0);
+  }
+  processed = c;
+  drawPreview(); render();
+}
+let bt = 0;
+const queueBuild = (ms = 70) => { clearTimeout(bt); bt = setTimeout(build, ms); };
+
+function drawPreview() {
+  const p = $('#prev'), g = p.getContext('2d'), box = 150, r = S.W / S.H;
+  const cw = r >= 1 ? box : Math.round(box * r), ch = r >= 1 ? Math.round(box / r) : box;
+  p.width = cw * 2; p.height = ch * 2; p.style.width = cw + 'px'; p.style.height = ch + 'px';
+  g.fillStyle = '#fff'; g.fillRect(0, 0, p.width, p.height);
+  if (processed) { g.imageSmoothingQuality = 'high'; g.drawImage(processed, 0, 0, p.width, p.height); }
+  else {
+    g.fillStyle = '#b5bcc7'; g.font = '600 22px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('papel', p.width / 2, p.height / 2);
+  }
+}
+
+/* ---------- frame ---------- */
+function availArea() {
+  const top = S.uiOn ? $('#top').offsetHeight : 0;
+  const bot = S.uiOn && S.dockOn ? $('#dock').offsetHeight : 0;
+  return { x: 0, y: top, w: innerWidth, h: Math.max(80, innerHeight - top - bot) };
+}
+function resetFrame() {
+  const a = availArea(), pad = 14, r = S.W / S.H;
+  let w = a.w - pad * 2, h = w / r;
+  if (h > a.h - pad * 2) { h = a.h - pad * 2; w = h * r; }
+  S.w = Math.max(40, w); S.cx = a.x + a.w / 2; S.cy = a.y + a.h / 2; S.angle = 0;
+  render();
+}
+
+/* ---------- drawing ---------- */
+let raf = 0;
+const render = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint(); }); };
+function resize() {
+  const dpr = Math.min(devicePixelRatio || 1, 3);
+  for (const c of [imgc, ui]) { c.width = Math.round(innerWidth * dpr); c.height = Math.round(innerHeight * dpr); }
+  render();
+}
+function strokeTwice(g, under, uw, over, ow) {
+  g.lineJoin = 'miter'; g.lineCap = 'butt';
+  g.strokeStyle = under; g.lineWidth = uw; g.stroke();
+  g.strokeStyle = over; g.lineWidth = ow; g.stroke();
+}
+function paint() {
+  const dpr = Math.min(devicePixelRatio || 1, 3);
+  const h = S.w * S.H / S.W;
+
+  gI.setTransform(1, 0, 0, 1, 0, 0); gI.clearRect(0, 0, imgc.width, imgc.height);
+  imgc.style.mixBlendMode = S.multiply && S.mode !== 'edges' ? 'multiply' : 'normal';
+  if (processed && S.show && S.w > 0) {
+    gI.setTransform(dpr, 0, 0, dpr, 0, 0);
+    gI.translate(S.cx, S.cy); gI.rotate(S.angle);
+    gI.globalAlpha = S.opacity / 100;
+    gI.imageSmoothingEnabled = true; gI.imageSmoothingQuality = 'high';
+    gI.drawImage(processed, -S.w / 2, -h / 2, S.w, h);
+    gI.globalAlpha = 1;
+  }
+
+  gU.setTransform(1, 0, 0, 1, 0, 0); gU.clearRect(0, 0, ui.width, ui.height);
+  if (S.w <= 0) return;
+  gU.setTransform(dpr, 0, 0, dpr, 0, 0);
+  gU.translate(S.cx, S.cy); gU.rotate(S.angle);
+  const x0 = -S.w / 2, y0 = -h / 2;
+
+  if (S.grid) {
+    const step = Math.max(S.W, S.H) > 20 ? 5 : 1;
+    gU.beginPath();
+    for (let k = step; k < S.W - 1e-6; k += step) { const x = x0 + k / S.W * S.w; gU.moveTo(x, y0); gU.lineTo(x, y0 + h); }
+    for (let k = step; k < S.H - 1e-6; k += step) { const y = y0 + k / S.H * h; gU.moveTo(x0, y); gU.lineTo(x0 + S.w, y); }
+    strokeTwice(gU, 'rgba(0,0,0,.35)', 3, 'rgba(255,255,255,.85)', 1);
+  }
+
+  gU.beginPath(); gU.rect(x0, y0, S.w, h);
+  strokeTwice(gU, 'rgba(0,0,0,.55)', 4, 'rgba(255,255,255,.95)', 1.5);
+
+  const L = Math.min(30, S.w / 4, h / 4);
+  gU.beginPath();
+  gU.moveTo(x0, y0 + L); gU.lineTo(x0, y0); gU.lineTo(x0 + L, y0);
+  gU.moveTo(x0 + S.w - L, y0); gU.lineTo(x0 + S.w, y0); gU.lineTo(x0 + S.w, y0 + L);
+  gU.moveTo(x0 + S.w, y0 + h - L); gU.lineTo(x0 + S.w, y0 + h); gU.lineTo(x0 + S.w - L, y0 + h);
+  gU.moveTo(x0 + L, y0 + h); gU.lineTo(x0, y0 + h); gU.lineTo(x0, y0 + h - L);
+  strokeTwice(gU, 'rgba(0,0,0,.7)', 8, '#ffd23f', 4);
+}
+
+/* ---------- gestures ---------- */
+const ptrs = new Map();
+let g0 = null, moved = 0, lastTap = 0;
+function base() {
+  const pts = [...ptrs.values()];
+  if (pts.length === 0) g0 = null;
+  else if (pts.length === 1) g0 = { t: 'd', x: pts[0].x, y: pts[0].y, cx: S.cx, cy: S.cy };
+  else {
+    const [a, b] = pts;
+    g0 = { t: 'p', mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, d: Math.hypot(b.x - a.x, b.y - a.y) || 1,
+           ang: Math.atan2(b.y - a.y, b.x - a.x), cx: S.cx, cy: S.cy, w: S.w, angle: S.angle };
+  }
+}
+ui.addEventListener('pointerdown', e => {
+  if (S.lock) return;
+  try { ui.setPointerCapture(e.pointerId); } catch (_) {}
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 1) moved = 0;
+  base();
+});
+ui.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  moved += Math.abs(e.clientX - p.x) + Math.abs(e.clientY - p.y);
+  p.x = e.clientX; p.y = e.clientY;
+  if (!g0) return;
+  S.touched = true;
+  if (g0.t === 'd') { S.cx = g0.cx + (p.x - g0.x); S.cy = g0.cy + (p.y - g0.y); }
+  else {
+    const [a, b] = [...ptrs.values()];
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    const d = Math.hypot(b.x - a.x, b.y - a.y) || 1, ang = Math.atan2(b.y - a.y, b.x - a.x);
+    const da = ang - g0.ang, c = Math.cos(da), s = Math.sin(da);
+    S.w = clamp(g0.w * d / g0.d, 40, 8000);
+    const kk = S.w / g0.w, vx = g0.cx - g0.mx, vy = g0.cy - g0.my;
+    S.cx = mx + kk * (vx * c - vy * s); S.cy = my + kk * (vx * s + vy * c); S.angle = g0.angle + da;
+  }
+  render();
+});
+function endPtr(e) {
+  if (!ptrs.has(e.pointerId)) return;
+  const single = ptrs.size === 1;
+  ptrs.delete(e.pointerId);
+  if (single && e.type === 'pointerup' && moved < 10) {
+    const now = performance.now();
+    if (now - lastTap < 320) { resetFrame(); S.touched = false; lastTap = 0; } else lastTap = now;
+  }
+  base();
+}
+ui.addEventListener('pointerup', endPtr);
+ui.addEventListener('pointercancel', endPtr);
+ui.addEventListener('wheel', e => {
+  if (S.lock) return; e.preventDefault();
+  const nw = clamp(S.w * Math.exp(-e.deltaY * 0.0015), 40, 8000), kk = nw / S.w;
+  S.cx = e.clientX + (S.cx - e.clientX) * kk; S.cy = e.clientY + (S.cy - e.clientY) * kk; S.w = nw;
+  S.touched = true; render();
+}, { passive: false });
+
+/* ---------- camera ---------- */
+let stream = null, wl = null;
+function stopCam() {
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  cam.srcObject = null;
+}
+function noCam(err) {
+  const n = err && err.name;
+  let msg;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
+    msg = 'O navegador só libera a câmera em páginas seguras (https). Abra este arquivo pelo Chrome ou pelo Safari, ou coloque-o em um endereço https.';
+  else if (n === 'NotAllowedError' || n === 'SecurityError')
+    msg = 'O acesso à câmera foi bloqueado. Permita a câmera nas configurações do navegador e toque em Tentar de novo. Se a página estiver aberta dentro de outro aplicativo, abra-a no navegador do celular.';
+  else if (n === 'NotFoundError' || n === 'DevicesNotFoundError')
+    msg = 'Não encontrei nenhuma câmera neste aparelho.';
+  else if (n === 'NotReadableError')
+    msg = 'Outro aplicativo está usando a câmera. Feche-o e toque em Tentar de novo.';
+  else msg = 'Não consegui abrir a câmera. Toque em Tentar de novo.';
+  $('#nocamMsg').textContent = msg;
+  $('#nocam').hidden = false;
+}
+async function startCam() {
+  stopCam(); $('#nocam').hidden = true;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { noCam(null); return; }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: S.facing }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    cam.srcObject = stream;
+    try { await cam.play(); } catch (_) {}
+    keepAwake();
+  } catch (err) { stream = null; noCam(err); }
+}
+async function keepAwake() {
+  try { if ('wakeLock' in navigator && !wl) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); } } catch (_) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && stream) keepAwake(); });
+addEventListener('pagehide', stopCam);
+
+/* ---------- UI ---------- */
+let tt = 0;
+function toast(m, ms = 3200) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => { t.hidden = true; }, ms); }
+
+function sync() {
+  $$('#segFit button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.fit)));
+  $$('#segMode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.mode)));
+  $('#fitHelp').textContent = FIT_HELP[S.fit];
+  $('#modeHelp').textContent = MODE_HELP[S.mode];
+  $('#edgeOpts').hidden = S.mode !== 'edges';
+  $('#multRow').hidden = S.mode === 'edges';
+  $('#detail').value = S.detail; $('#thick').value = S.thick;
+  $$('#swatches button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === S.color)));
+  $('#chkMirror').checked = S.mirror; $('#chkMult').checked = S.multiply;
+  if (document.activeElement !== $('#inW')) $('#inW').value = S.W;
+  if (document.activeElement !== $('#inH')) $('#inH').value = S.H;
+  $$('#presets button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.w === S.W && +b.dataset.h === S.H)));
+  $('#opac').value = S.opacity; $('#opacV').textContent = S.opacity + '%';
+  $('#tLock').setAttribute('aria-pressed', String(S.lock)); $('#tLockT').textContent = S.lock ? 'Travado' : 'Travar';
+  $('#tGrid').setAttribute('aria-pressed', String(S.grid));
+  $('#tShow').setAttribute('aria-pressed', String(S.show));
+  $('#chip').textContent = fmt(S.W) + ' × ' + fmt(S.H) + ' cm';
+  $('#go').disabled = !S.img; $('#go').textContent = S.uiOn ? 'Voltar à câmera' : 'Abrir câmera';
+  $('#needImg').hidden = !!S.img;
+}
+
+function setSize(w, h) {
+  if (!(w >= 1 && w <= 500 && h >= 1 && h <= 500)) return;
+  if (w === S.W && h === S.H) return;
+  const long = Math.max(S.w, S.w * S.H / S.W);   // keep the frame's long side, so it stays where the user put it
+  S.W = w; S.H = h;
+  S.w = w >= h ? long : long * w / h;
+  save(); sync(); queueBuild(); render();
+}
+
+function showUI(on) {
+  S.uiOn = on;
+  $('#top').hidden = !on; $('#dock').hidden = !on || !S.dockOn;
+  sync();
+}
+const openSheet = () => { sync(); $('#sheet').hidden = false; };
+const closeSheet = () => { $('#sheet').hidden = true; };
+
+// presets
+PRESETS.forEach(([w, h, label]) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = label; b.dataset.w = w; b.dataset.h = h; b.setAttribute('aria-pressed', 'false');
+  b.addEventListener('click', () => setSize(w, h));
+  $('#presets').appendChild(b);
+});
+const readNum = el => parseFloat(String(el.value).replace(',', '.'));
+$('#inW').addEventListener('input', () => setSize(readNum($('#inW')), S.H));
+$('#inH').addEventListener('input', () => setSize(S.W, readNum($('#inH'))));
+$('#swap').addEventListener('click', () => setSize(S.H, S.W));
+
+// image
+function pickFile() {
+  const f = $('#file').files && $('#file').files[0]; if (!f) return;
+  const url = URL.createObjectURL(f), im = new Image();
+  im.onload = () => {
+    if (S.url) URL.revokeObjectURL(S.url);
+    S.url = url; S.img = im; S.rot90 = 0;
+    $('#fname').textContent = f.name; sync(); build();
+  };
+  im.onerror = () => { URL.revokeObjectURL(url); toast('Não consegui abrir essa imagem. Tente outro arquivo.'); };
+  im.src = url;
+  $('#file').value = '';
+}
+$('#file').addEventListener('change', pickFile);
+$('#fileBtn').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#file').click(); } });
+
+// segmented controls and options
+$('#segFit').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.fit = b.dataset.v; save(); sync(); queueBuild(0); });
+$('#segMode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.mode = b.dataset.v; save(); sync(); queueBuild(0); });
+$('#swatches').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.color = b.dataset.c; save(); sync(); queueBuild(0); });
+$('#detail').addEventListener('input', e => { S.detail = +e.target.value; save(); queueBuild(); });
+$('#thick').addEventListener('input', e => { S.thick = +e.target.value; save(); queueBuild(); });
+$('#chkMirror').addEventListener('change', e => { S.mirror = e.target.checked; save(); queueBuild(0); });
+$('#chkMult').addEventListener('change', e => { S.multiply = e.target.checked; save(); render(); });
+
+// dock
+$('#opac').addEventListener('input', e => { S.opacity = +e.target.value; $('#opacV').textContent = S.opacity + '%'; save(); render(); });
+$('#tLock').addEventListener('click', () => { S.lock = !S.lock; sync(); toast(S.lock ? 'Desenho travado. Os toques não movem mais.' : 'Desenho destravado.', 1800); });
+$('#tGrid').addEventListener('click', () => { S.grid = !S.grid; save(); sync(); render(); });
+$('#tRot').addEventListener('click', () => { S.rot90 = (S.rot90 + 1) & 3; queueBuild(0); });
+$('#tShow').addEventListener('click', () => { S.show = !S.show; sync(); render(); });
+$('#tFit').addEventListener('click', () => { S.touched = false; resetFrame(); });
+$('#tFlip').addEventListener('click', () => { S.facing = S.facing === 'environment' ? 'user' : 'environment'; startCam(); });
+
+// top bar
+$('#bSet').addEventListener('click', openSheet);
+$('#bDock').addEventListener('click', () => {
+  S.dockOn = !S.dockOn; $('#dock').hidden = !S.dockOn;
+  $('#bDock').setAttribute('aria-expanded', String(S.dockOn));
+  if (!S.touched) requestAnimationFrame(resetFrame);
+});
+
+// sheet
+$('#go').addEventListener('click', async () => {
+  if (!S.img) return;
+  const first = !S.uiOn;
+  closeSheet(); showUI(true);
+  if (!S.touched) requestAnimationFrame(resetFrame);
+  if (!stream) await startCam();
+  if (first) toast('Arraste para mover. Com dois dedos, amplie e gire. Dois toques recentralizam.', 5200);
+});
+$('#sheet').addEventListener('click', e => { if (e.target === $('#sheet') && S.uiOn) closeSheet(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && S.uiOn) closeSheet(); });
+$('#retry').addEventListener('click', startCam);
+
+addEventListener('resize', () => { resize(); if (!S.touched) resetFrame(); });
+
+/* ---------- start ---------- */
+resize(); resetFrame(); sync(); build();
+})();
+</script>
+</body>
+</html>

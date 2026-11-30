@@ -1,0 +1,62 @@
+{
+  "name": "pqp-pisa-no-freio-ze",
+  "productName": "PQP Pisa no Freio Zé",
+  "version": "1.0.0",
+  "description": "Jogo de corrida com suporte a volante (Logitech G920) e force feedback",
+  "main": "main.js",
+  "author": "felipealves63623-cpu",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "24.13.3",
+    "pe-library": "1.0.1",
+    "resedit": "2.0.3"
+  },
+  "build": {
+    "appId": "io.github.felipealves63623.pqp",
+    "productName": "PQP Pisa no Freio Zé",
+    "executableName": "PQP-Pisa-no-Freio-Ze",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "icone.png",
+      "jogo/**"
+    ],
+    "extraResources": [
+      {
+        "from": "volante/volante.exe",
+        "to": "volante.exe"
+      }
+    ],
+    "afterPack": "./icone-exe.js",
+    "win": {
+      "target": "nsis",
+      "icon": "icone.ico",
+      "signAndEditExecutable": false,
+      "artifactName": "PQP-Pisa-no-Freio-Ze-${version}-portatil.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "PQP Pisa no Freio Zé",
+      "installerIcon": "icone.ico",
+      "uninstallerIcon": "icone.ico",
+      "artifactName": "PQP-Pisa-no-Freio-Ze-Setup-${version}.exe"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/felipealves63623-cpu/tracado.git"
+  }
+}

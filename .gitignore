@@ -3,3 +3,9 @@ __pycache__/
 .DS_Store
 !icons/*.png
 !apple-touch-icon.png
+pc/node_modules/
+pc/dist/
+pc/jogo/
+pc/icone.ico
+pc/icone.png
+pc/volante/volante.exe

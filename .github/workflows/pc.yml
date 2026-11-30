@@ -1,0 +1,48 @@
+# Gera a versão de PC (Windows): instalador .exe e .zip portátil, e publica nas Releases.
+# Dispara ao enviar uma tag pc-v* (ex.: git tag pc-v1.0.0 && git push origin pc-v1.0.0) ou manualmente na aba Actions.
+name: Versão para PC
+on:
+  push:
+    tags: ['pc-v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  volante:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compila volante.exe (DirectInput + force feedback)
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q gcc-mingw-w64-x86-64
+          x86_64-w64-mingw32-gcc -O2 -s -Wall -o pc/volante/volante.exe pc/volante/volante.c -ldinput8 -ldxguid -lole32 -luser32 -lwinmm -static
+      - uses: actions/upload-artifact@v4
+        with: { name: volante, path: pc/volante/volante.exe }
+  instalador:
+    needs: volante
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: volante, path: pc/volante }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: pip install pillow
+      - name: Gera instalador e zip
+        shell: bash
+        run: ./pc/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pqp-pc
+          path: |
+            pc/dist/*.exe
+            pc/dist/*.zip
+      - name: Publica na Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            pc/dist/*.exe
+            pc/dist/*.zip

@@ -27,9 +27,10 @@ Os arquivos baixados ficam no ramo [`biblioteca`](https://github.com/felipealves
 
 ## O que tem
 
-- Carreira com 9 campeonatos, prêmio em dinheiro, compra de carros, conserto de batidas e 11 conquistas.
-- 8 carros: cupê turbo, hatch de copa, hatch e sedã turbo no estilo dos anos 90, sedã de rali, gran turismo, fórmula e caminhão.
-- 12 pistas: Interlagos, Jacarepaguá (traçado antigo), Serra Verde (original), Spielberg, Norisring, Monza, Spa, Silverstone, Nürburgring GP, Brands Hatch, Montreal e Zandvoort.
+- Carreira com 10 campeonatos, prêmio em dinheiro, compra de carros, conserto de batidas e 11 conquistas.
+- 9 carros: cupê turbo, hatch de copa, hatch e sedã turbo no estilo dos anos 90, sedã de rali, sedã de rali dos anos 90 levantado (Lince 2.2T: tração traseira, 2.2 turbo e pneu misto 245/75 R16), gran turismo, fórmula e caminhão.
+- 14 pistas: Interlagos, Jacarepaguá (traçado antigo), Serra Verde (original), Spielberg, Norisring, Monza, Spa, Silverstone, Nürburgring GP, Brands Hatch, Montreal, Zandvoort e duas de rali misto com trechos de terra e de asfalto (Serra da Canastra e Estrada Real, traçados originais).
+- Piso de terra: pneus de pista perdem cerca de um terço da aderência; o pneu misto do Lince quase não perde, mas agarra menos no asfalto.
 - Física de 4 rodas com relevo: pneu no formato Pacejka 2002 (carga e esforço combinado), 4 compostos, combustível, desgaste, temperatura dos freios, danos, vácuo, turbo, câmbio, ABS, controle de tração e de estabilidade.
 - Parada nos boxes para trocar pneus, abastecer e consertar.
 - Gráficos em WebGL 2: sombras, reflexos, chuva, corrida à noite com faróis e postes, desfoque de velocidade, fumaça, marcas de pneu, 5 climas e 5 câmeras.

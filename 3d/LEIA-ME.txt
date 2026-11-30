@@ -1,4 +1,5 @@
-Quati S e Gavião GT: dois carros originais no estilo dos anos 90, os mesmos do jogo Traçado.
+Quati S, Gavião GT e Lince 2.2T: carros originais no estilo dos anos 90, os mesmos do jogo Traçado.
+O Lince é o sedã levantado de rali, com pneus 245/75 R16.
 
 Como abrir no SolidCraft: Arquivo > Abrir (ou Importar) e escolha um destes:
   .obj  (com o .mtl ao lado, para as cores)  milímetros, Z para cima, frente em +X
@@ -13,4 +14,4 @@ O que esperar:
 - Não testei a abertura dentro do SolidCraft (não consegui rodar o programa no ambiente em
   que trabalhei). Conferi os arquivos relendo e desenhando cada um por fora do jogo.
 
-Para gerar de novo: node ferramentas/exportar3d.js 3d quati gaviao
+Para gerar de novo: node ferramentas/exportar3d.js 3d quati gaviao lince

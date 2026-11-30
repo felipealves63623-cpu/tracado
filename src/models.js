@@ -179,6 +179,40 @@ CAR.gaviao=()=>{const T=[[2.12,.62,.2,.42,.44],[2.02,.8,.15,.5,.52],[1.7,.885,.1
  /* aerofólio baixo integrado à tampa do porta-malas */
  return{body:B,cabin:C,wing:wingSet(-2.08,1.065,.76,.13,-1.98,.95,.6,.045),pivot:[-2.08,1.065],liv:[9,.3,.37,.76],stripe:[9,9.1],int:[-.04,.045,1.03,1],wheel:[.24,.92,-.35,1],clip:.76,rim:'turbina'}};
 
+/* Lince 2.2T: sedã de rali dos anos 90 levantado, com pneus mistos 245/75 R16 */
+const LIFT_LINCE=.12;
+CAR.lince=()=>{const T=[[2.12,.62,.2,.42,.44],[2.02,.8,.15,.5,.52],[1.7,.885,.15,.63,.64],[1.22,.918,.15,.74,.725],[.78,.875,.16,.765,.8],[.2,.858,.17,.78,.832],[-.4,.868,.17,.81,.852],[-1,.9,.17,.87,.878],[-1.44,.932,.18,.912,.915],[-1.85,.905,.2,.93,.958],[-2.1,.845,.27,.9,.955],[-2.2,.77,.36,.74,.88]];
+ const B=MB(),C=MB(),sec=shell(B,T,[1.08,-1.44],.31,.405);
+ greenhouse(C,[[.92,.68,.66,.8],[.5,.72,.62,1.05],[.08,.74,.58,1.26],[-.45,.74,.575,1.305],[-.9,.72,.55,1.235],[-1.25,.69,.53,1.08],[-1.56,.62,.5,.93]],T,{side:[.7,-1.08],pillar:-.34,front:.1,rear:-.76});
+ /* frente: faixa preta de ponta a ponta com faróis nas extremidades e boca baixa */
+ face(B,[[2.127,.352,.58],[2.127,.352,-.58],[2.12,.43,-.62],[2.12,.43,.62]],[.004,.004,.004],2,[1,.15,0]);
+ for(const s of[1,-1]){const K_=(x,y,o=.008)=>[x,y,(sideZ(sec,x,y)+o)*s];
+  face(B,[[2.134,.362,.29*s],[2.134,.418,.3*s],[2.134,.418,.585*s],[2.134,.362,.575*s]],[1,1,1],5,[1,0,0]);
+  face(B,[K_(2.115,.362),K_(2.115,.418),K_(2.0,.472),K_(2.0,.412)],[1,1,1],5,[.5,.2,s]);
+  face(B,[K_(1.99,.416),K_(1.99,.474),K_(1.89,.5),K_(1.89,.45)],AMB,9,[.35,.2,s]);
+  B.box(2.134,.265,.49*s,.008,.085,.17,[.004,.004,.004],2);ball(B,[2.14,.265,.49*s],.012,.03,.06,[1,1,1],5,6);
+  B.box(-2.19,.74,.56*s,.045,.1,.34,K,6);B.box(-2.19,.665,.62*s,.04,.035,.22,[1,1,1],5);
+  B.box(-.2,.2,.855*s,1.75,.085,.1,BK,2);
+  for(const x of[.12,-.74])B.box(x,.69,(sideZ(sec,x,.69)+.008)*s,.15,.028,.012,BK,2)}
+ B.box(-2.2,.745,0,.022,.05,.78,K,6);
+ B.box(2.07,.17,0,.24,.045,1.52,BK,2);B.box(2.115,.255,0,.04,.12,.82,BK,2);for(let i=0;i<3;i++)B.box(2.142,.215+i*.036,0,.006,.008,.78,[.35,.36,.38],4);
+ seam(B,sec,[[.62,.78],[.64,.34],[.58,.3]]);seam(B,sec,[[-.36,.3],[-.37,.84]]);seam(B,sec,[[-.95,.31],[-1.02,.5],[-1.2,.72],[-1.2,.87]]);
+ seam(B,sec,[[1.62,.52],[.9,.585],[-.4,.61],[-1.85,.66]],.007,[.012,.012,.014],2,.002);
+ B.box(-2.13,.27,0,.2,.13,1.42,BK,2);for(const z of[-.36,-.12,.12,.36])B.box(-2.2,.225,z,.2,.1,.018,BK,2);
+ pipes(B,-2.26,.275,.56,.052);plate(B,-2.215,.565,.42,.12);mirrors(B,.68,.9,.99);wipers(B,.95,.825,.42);
+ B.obox([-.95,1.275,0],[.09,.022,0],[0,.014,0],[0,0,.018],BK,2);
+ /* aerofólio alto sobre pés, como nos sedãs esportivos de rali */
+ const WG=wingSet(-2.05,1.13,.78,.15,-1.97,.955,.6,.05);
+ /* levante: carroceria, cabine e aerofólio sobem juntos (pneu maior + molas e calços) */
+ for(const M of[B,C,WG]){const v=M.raw().v;for(let q=1;q<v.length;q+=12)v[q]+=LIFT_LINCE}
+ const L=LIFT_LINCE,RW=.387;
+ for(const s of[1,-1])for(const xa of[1.08,-1.44]){
+  /* alargadores: arco preto acompanhando a caixa de roda */
+  const n=14,ra=.47;for(let k=0;k<n;k++){const a0=(.12+.76*k/n)*Math.PI,a1=(.12+.76*(k+1)/n)*Math.PI,p=a=>{const x=xa+Math.cos(a)*ra,y=RW+Math.sin(a)*ra;return[x,y,(sideZ(sec,x,Math.max(.2,y-L))+.03)*s]};B.bar(p(a0),p(a1),.035,BK,2)}
+  /* para-barros de rali atrás de cada roda */
+  {const x=xa-.47,z=(sideZ(sec,x,.4)-.06)*s;B.obox([x,.27,z],[.006,0,0],[0,.17,0],[0,0,.13],[.05,.05,.055],2)}}
+ return{body:B,cabin:C,wing:WG,pivot:[-2.05,1.13+LIFT_LINCE],liv:[9,.3+LIFT_LINCE,.37+LIFT_LINCE,.76],stripe:[9,9.1],int:[-.04,.045+LIFT_LINCE,1.03,1],wheel:[.24,.92+LIFT_LINCE,-.35,1],clip:.76+LIFT_LINCE}};
+
 function revolve(B,prof,seg,m,col,uvx){for(let i=0;i<prof.length-1;i++){const[r0,t0]=prof[i],[r1,t1]=prof[i+1];let nr=t1-t0,nt=-(r1-r0);const l=Math.hypot(nr,nt)||1;nr/=l;nt/=l;
  for(let k=0;k<seg;k++){const a=k/seg*6.28318,b=(k+1)/seg*6.28318,V=(r,t,an)=>B.v([Math.cos(an)*r,Math.sin(an)*r,t],[Math.cos(an)*nr,Math.sin(an)*nr,nt],[uvx?uvx(i):0,0],col,m);B.quad(V(r0,t0,a),V(r0,t0,b),V(r1,t1,b),V(r1,t1,a))}}}
 /* roda direita (face externa em +Z), raio de referência 0,32 m */
@@ -245,7 +279,11 @@ for(let j=0;j<NZ-1;j++)for(let i=0;i<NX-1;i++){const a=j*NX+i;G.quad(a,a+NX,a+NX
 const R=MB(),prof=T.profile(11,9,80),M=14;
 for(let i=0;i<=T.N;i++){const k=T.wrap(i),braking=Math.min(1,Math.max(0,(prof[T.wrap(k-6)]-prof[T.wrap(k+6)])/5)),n=up(k);
  for(let j=0;j<=M;j++){const d=-HW+2*HW*j/M,r=Math.exp(-(((d-T.line[k])/1.5)**2))*(.25+.28*braking),v=1.02-r;R.v(P(k,d,0),n,[d,i*T.ds],[v,v,v],1)}}
-for(let i=0;i<T.N;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j;R.quad(a,a+1,a+M+2,a+M+1)}
+/* estrada de terra: mesmas fileiras com cascalho batido; o rastro dos carros fica mais escuro */
+const OD=(T.N+1)*(M+1);
+if(T.rali)for(let i=0;i<=T.N;i++){const k=T.wrap(i),n=up(k);
+ for(let j=0;j<=M;j++){const d=-HW+2*HW*j/M,r=Math.exp(-(((Math.abs(d)-1)/.7)**2))*.22,v=1-r;R.v(P(k,d,0),n,[d,i*T.ds],[1.08*v,.9*v,.7*v],4)}}
+for(let i=0;i<T.N;i++)for(let j=0;j<M;j++){const a=(T.rali&&T.dirt[i]?OD:0)+i*(M+1)+j;R.quad(a,a+1,a+M+2,a+M+1)}
 /* zebras, brita, muros */
 const K=MB(),S=MB(),W=[.7,.7,.7],GR=[.3,.32,.35];
 for(let i=0;i<T.N;i++){const j=i+1,s0=i*T.ds,s1=j*T.ds,n0=up(i);

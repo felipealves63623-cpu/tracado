@@ -279,7 +279,11 @@ const Tracks=(()=>{
 const DS=2,KW=1.35;
 /* Autódromo Serra Verde: traçado original do jogo (pontos de controle) */
 const SERRA=[-200,0,60,0,300,0,405,18,455,80,438,150,375,172,300,152,232,160,205,222,243,282,335,305,405,355,402,430,330,470,215,452,100,415,-20,408,-105,362,-112,285,-70,225,-95,170,-175,150,-262,190,-352,215,-428,165,-440,80,-385,18,-300,0];
-/* elev: [fração da volta, altura em metros]. O relevo é aproximado, feito à mão. */
+/* Rali misto: traçados originais do jogo, estradas de serra com trechos de terra e de asfalto */
+const CANASTRA=[0,-314,119,-307,166,-300,201,-295,235,-296,273,-303,313,-313,350,-318,378,-313,387,-294,375,-261,349,-222,324,-187,314,-163,327,-150,362,-142,411,-131,462,-104,501,0,518,116,507,162,474,187,428,196,379,197,338,195,310,197,295,205,289,219,285,236,279,253,268,268,252,281,233,294,210,309,181,327,135,347,0,364,-146,374,-205,371,-241,353,-257,324,-259,288,-255,255,-255,231,-268,223,-300,228,-346,241,-398,253,-444,256,-471,245,-473,217,-449,177,-407,130,-361,81,-324,0,-306,-69,-311,-99,-336,-132,-372,-170,-406,-211,-429,-248,-436,-277,-422,-294,-396,-301,-365,-303,-335,-304,-305,-305,-276,-307,-244,-308,-210,-308,-170,-308,-121,-310];
+const ESTRADA=[0,-357,179,-360,261,-368,328,-375,379,-371,407,-351,412,-317,404,-281,402,-253,416,-237,447,-230,484,-223,517,-210,549,-191,586,-164,624,-123,652,0,655,129,626,176,576,200,526,213,495,228,487,251,491,280,486,306,456,317,405,312,348,300,300,294,267,305,235,332,182,366,0,393,-202,405,-286,404,-346,395,-391,382,-423,364,-438,338,-432,300,-410,258,-391,223,-397,205,-440,203,-512,208,-589,204,-642,180,-655,129,-635,0,-603,-119,-577,-162,-566,-196,-561,-227,-548,-252,-520,-268,-482,-275,-449,-283,-424,-295,-404,-311,-379,-326,-344,-337,-300,-343,-247,-348,-176,-354];
+/* elev: [fração da volta, altura em metros]. O relevo é aproximado, feito à mão.
+   terra: trechos de estrada de terra, em [início, fim] como fração da volta (o resto é asfalto). */
 const DEFS=[
 {id:'interlagos',name:'Interlagos',local:'São Paulo',HW:6.4,data:'interlagos',theme:{trees:.75,pine:.15,palm:.1,city:1,hills:.45},
  elev:[[0,0],[.05,1],[.087,0],[.108,-4],[.147,-9],[.22,-13],[.3,-17],[.345,-27],[.4,-33],[.47,-23],[.54,-17],[.575,-22],[.635,-20],[.7,-29],[.76,-37],[.8,-31],[.86,-18],[.93,-6]]},
@@ -300,6 +304,10 @@ const DEFS=[
 {id:'brands',name:'Brands Hatch',local:'Inglaterra',HW:5.8,data:'brands',theme:{trees:1.2,pine:.35,palm:0,city:0,hills:1.4},
  elev:[[0,0],[.09,-20],[.17,-8],[.27,-22],[.36,-9],[.47,-3],[.58,-17],[.7,-6],[.82,-12],[.92,-2]]},
 {id:'montreal',name:'Montreal',local:'Canadá',HW:6.2,data:'montreal',theme:{trees:.95,pine:.2,palm:0,city:1.1,hills:.15},elev:null},
+{id:'canastra',name:'Rali Serra da Canastra',local:'Rali misto, traçado original',HW:4.6,ctrl:CANASTRA,theme:{trees:.7,pine:.1,palm:0,city:0,hills:2.2},rali:true,
+ terra:[[.13,.47],[.58,.9]],elev:[[0,0],[.1,4],[.2,16],[.3,28],[.4,22],[.5,9],[.6,14],[.7,26],[.8,15],[.9,4]]},
+{id:'estradareal',name:'Rali Estrada Real',local:'Rali misto, traçado original',HW:4.8,ctrl:ESTRADA,theme:{trees:.9,pine:0,palm:.2,city:0,hills:1.6},rali:true,
+ terra:[[.2,.42],[.55,.68],[.78,.93]],elev:[[0,0],[.12,-6],[.25,-15],[.37,-8],[.5,6],[.62,13],[.75,5],[.88,-3]]},
 {id:'zandvoort',name:'Zandvoort',local:'Países Baixos',HW:5.9,data:'zandvoort',theme:{trees:.35,pine:.6,palm:0,city:.15,hills:1.1},
  elev:[[0,0],[.12,1],[.21,9],[.33,3],[.45,10],[.58,1],[.73,7],[.88,0]]}];
 
@@ -333,6 +341,8 @@ const z=new Float32Array(N),slope=new Float32Array(N),vc=new Float32Array(N);
 if(D.elev){for(let i=0;i<N;i++)z[i]=periodic(D.elev,i/N);for(let r=0;r<40;r++){const c=z.slice();for(let i=0;i<N;i++)z[i]=(c[wrap(i-2)]+c[i]+c[wrap(i+2)])/3}}
 for(let i=0;i<N;i++)slope[i]=(z[wrap(i+2)]-z[wrap(i-2)])/(4*ds);
 for(let i=0;i<N;i++)vc[i]=(slope[wrap(i+3)]-slope[wrap(i-3)])/(6*ds);
+/* piso: 1 = estrada de terra */
+const dirt=new Uint8Array(N);if(D.terra)for(const[a,b]of D.terra)for(let i=Math.floor(a*N);i<Math.ceil(b*N);i++)dirt[wrap(i)]=1;
 /* índice espacial */
 const CELL=32,hash=new Map(),key=(a,b)=>(a+4096)*8192+b+4096;
 for(let i=0;i<N;i++){const h=key(Math.floor(px[i]/CELL),Math.floor(py[i]/CELL));let l=hash.get(h);if(!l)hash.set(h,l=[]);l.push(i)}
@@ -348,13 +358,15 @@ const lc=new Float32Array(N);
 for(let i=0;i<N;i++){const P=q=>{const j=wrap(i+q);return[px[j]+nx[j]*line[j],py[j]+ny[j]*line[j]]};const a=P(-5),b=P(0),c=P(5);
 const A=Math.hypot(b[0]-a[0],b[1]-a[1]),B=Math.hypot(c[0]-b[0],c[1]-b[1]),C=Math.hypot(c[0]-a[0],c[1]-a[1]),cr2=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);lc[i]=2*cr2/(A*B*C)}
 /* velocidade possível em cada ponto. aero: ganho de aderência lateral por v² */
-function profile(aLat,aBrk,vMax,aero=0,grip=1){const v=new Float32Array(N),al=aLat*grip,ab=aBrk*grip,ae=aero*grip;
- for(let i=0;i<N;i++){const c=Math.abs(lc[i]);let q=c>ae+1e-5?Math.sqrt(al/(c-ae)):vMax;q=Math.min(q,vMax);const g=1+Math.max(-.3,Math.min(.15,q*q*vc[i]/9.81));v[i]=Math.min(q,c>ae+1e-5?Math.sqrt(al*g/(c-ae)):vMax)}
- for(let r=0;r<2;r++)for(let i=N-1;i>=0;i--){const j=wrap(i+1),dec=Math.max(2,ab+ae*.7*v[j]*v[j]+9.81*slope[i]+Math.min(0,v[j]*v[j]*vc[i])*.8);v[i]=Math.min(v[i],Math.sqrt(v[j]*v[j]+2*dec*ds))}return v}
+function profile(aLat,aBrk,vMax,aero=0,grip=1,dk=.66){const v=new Float32Array(N),ab0=aBrk*grip,ae=aero*grip;
+ const gk=i=>dirt[i]?dk:1;
+ for(let i=0;i<N;i++){const al=aLat*grip*gk(i),c=Math.abs(lc[i]);let q=c>ae+1e-5?Math.sqrt(al/(c-ae)):vMax;q=Math.min(q,vMax);const g=1+Math.max(-.3,Math.min(.15,q*q*vc[i]/9.81));v[i]=Math.min(q,c>ae+1e-5?Math.sqrt(al*g/(c-ae)):vMax)}
+ for(let r=0;r<2;r++)for(let i=N-1;i>=0;i--){const j=wrap(i+1),ab=ab0*gk(i),dec=Math.max(2,ab+ae*.7*v[j]*v[j]+9.81*slope[i]+Math.min(0,v[j]*v[j]*vc[i])*.8);v[i]=Math.min(v[i],Math.sqrt(v[j]*v[j]+2*dec*ds))}return v}
 /* zebras, caixas de brita e muros */
 const dil=(f,r)=>{const o=f.slice();for(let i=0;i<N;i++)if(f[i])for(let q=-r;q<=r;q++)if(!o[wrap(i+q)])o[wrap(i+q)]=f[i];return o};
 const kerb=dil(Uint8Array.from(curv,q=>Math.abs(q)>1/140?1:0),7);
 const gravel=dil(Int8Array.from(curv,q=>Math.abs(q)>1/62?(q>0?-1:1):0),9);
+for(let i=0;i<N;i++)if(dirt[i]){kerb[i]=0;gravel[i]=0}
 const wl=new Float32Array(N),wr=new Float32Array(N),base=HW+7.3;
 for(let i=0;i<N;i++){wl[i]=gravel[i]>0?base+5.5:base;wr[i]=gravel[i]<0?base+5.5:base}
 /* o muro nunca invade outro trecho da pista nem dobra por dentro das curvas */
@@ -365,14 +377,14 @@ function nearest(x,y,hint){let bi=-1,bd=1e18;
  if(hint>=0)for(let q=-14;q<=14;q++){const j=wrap(hint+q),d=(px[j]-x)**2+(py[j]-y)**2;if(d<bd){bd=d;bi=j}}
  if(bi<0||bd>900){const f=find(x,y,64);if(f>=0){if((px[f]-x)**2+(py[f]-y)**2<bd)bi=f}else for(let j=0;j<N;j++){const d=(px[j]-x)**2+(py[j]-y)**2;if(d<bd){bd=d;bi=j}}}
  const dx=x-px[bi],dy=y-py[bi];return{i:bi,d:dx*nx[bi]+dy*ny[bi],along:dx*tx[bi]+dy*ty[bi]}}
-/* 0 asfalto, 1 zebra, 2 grama, 3 brita */
-function surface(i,d){const a=Math.abs(d);if(a<=HW)return 0;if(kerb[i]&&a<=HW+KW)return 1;if(gravel[i]&&Math.sign(d)===gravel[i]&&a>HW+2.4)return 3;return 2}
+/* 0 asfalto, 1 zebra, 2 grama, 3 brita, 4 terra */
+function surface(i,d){const a=Math.abs(d);if(a<=HW)return dirt[i]?4:0;if(dirt[i]&&a<=HW+.6)return 4;if(kerb[i]&&a<=HW+KW)return 1;if(gravel[i]&&Math.sign(d)===gravel[i]&&a>HW+2.4)return 3;return 2}
 const zAt=(i,along)=>z[i]+slope[i]*Math.max(-3,Math.min(3,along||0));
 let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<N;i++){x0=Math.min(x0,px[i]);x1=Math.max(x1,px[i]);y0=Math.min(y0,py[i]);y1=Math.max(y1,py[i])}
-return{id:D.id,name:D.name,local:D.local,theme:D.theme,N,ds,length:total,HW,KW,px,py,tx,ty,nx,ny,curv,line,lineCurv:lc,kerb,gravel,wl,wr,z,slope,vc,box:[x0,x1,y0,y1],wrap,nearest,find,surface,zAt,profile,grip:1}}
+return{id:D.id,name:D.name,local:D.local,theme:D.theme,N,ds,length:total,HW,KW,px,py,tx,ty,nx,ny,curv,line,lineCurv:lc,kerb,gravel,dirt,rali:!!D.rali,wl,wr,z,slope,vc,box:[x0,x1,y0,y1],wrap,nearest,find,surface,zAt,profile,grip:1}}
 
 const cache={};
-return{list:DEFS.map(d=>({id:d.id,name:d.name,local:d.local})),
+return{list:DEFS.map(d=>({id:d.id,name:d.name,local:d.local,rali:!!d.rali})),
  has:id=>DEFS.some(d=>d.id===id),
  get(id){const D=DEFS.find(d=>d.id===id)||DEFS[0];return cache[D.id]||(cache[D.id]=build(D))}}})();
 
@@ -424,6 +436,17 @@ const LIST=[
  ecu:ecu([.55,.95,1.08,1.1,1.05,.95,.8],IGN,7500,5000),set:{bias:65,wing:4,diff:45,final:4.25,arb:50,split:44,paint:'#8e1230'},
  len:[2.16,2.24],wid:.93,sound:['i4',.95],ai:[.99,.97,76],
  cam:{d:5.95,h:2.15,eye:[-.26,1.16,-.34],hood:[.9,1.14]},wheelW:[.98,.98]},
+{id:'lince',name:'Lince 2.2T',tipo:'Sedã de rali dos anos 90',drive:'rwd',
+ /* sedã dos anos 90 convertido: tração traseira, 2.2 turbo, levantado 14 cm e pneu misto 245/75 R16 */
+ M:1240,A:1.08,B:1.44,TW:1.52,H:.58,IZ:1820,R:.387,IW:1.9,IE:.17,
+ ratios:[3.45,2.18,1.58,1.2,.97,.8],rev:3.3,rs:1.05,tq:1.1,fr:.95,bg:.9,kb:1,boostCap:2.3,boostMax:1.7,lag:1.15,idle:900,clutch:700,
+ limits:[6000,7400],launches:[3000,5500],mu:1.28,fz0:3050,topt:75,brk:5800,cda:1.05,wd:.11,df:[.1,.12,.15,.35],steerMax:.58,rl:1.25,bal:.85,
+ sus:{f:[1.85,1.45],z:.78,arb:.4,hrc:.08,hpc:.14},pOpt:30,pRange:[22,38],finals:[3.9,5.4],
+ /* pneu misto: [seco, molhado] em asfalto, zebra, grama, brita e terra */
+ surf:[[1,.93,.62,.74,.94],[1,.84,.55,.72,.8]],
+ ecu:ecu([.55,.95,1.1,1.1,1.05,.95,.8],IGN,7000,4500),set:{bias:66,wing:4,diff:30,final:4.6,arb:40,paint:'#3a3b3d'},
+ len:[2.16,2.24],wid:.96,sound:['i4',.9],ai:[.98,.97,72],
+ cam:{d:6.25,h:2.42,eye:[-.26,1.28,-.34],hood:[.9,1.26]},wheelW:[.9,.9]},
 {id:'jaguatirica',name:'Jaguatirica GT',tipo:'Gran turismo',drive:'rwd',
  M:1270,A:1.36,B:1.34,TW:1.7,H:.4,IZ:1720,R:.34,IW:1.35,IE:.16,
  ratios:[2.9,2.12,1.68,1.38,1.17,1.0],rev:3.1,rs:.97,tq:2.4,fr:1.6,bg:.9,kb:1,boostCap:2.3,boostMax:1,lag:.6,idle:1100,clutch:1000,
@@ -450,9 +473,9 @@ const LIST=[
  len:[3.05,3.25],wid:1.26,sound:['diesel',1.5],ai:[.93,.9,44],
  cam:{d:11.2,h:4.3,eye:[2.05,2.55,-.55],hood:[3.2,2.4]},wheelW:[1.25,1.25],dual:true}];
 /* aderência longitudinal em relação à lateral */
-const MUX={onca:.9,tatu:.9,quati:.9,gaviao:.9,lobo:.9,jaguatirica:.93,carcara:.97,boi:.92};
+const MUX={lince:.9,onca:.9,tatu:.9,quati:.9,gaviao:.9,lobo:.9,jaguatirica:.93,carcara:.97,boi:.92};
 /* pneu: família, escorregamento do pico (longitudinal e deriva), peso da sensibilidade à carga; tanque (L), combustível padrão e fade do freio (°C) */
-const PNEU={quati:['estreito',.115,.145,.55,50,25,520],gaviao:['esporte',.108,.136,.56,55,30,660],onca:['esporte',.108,.135,.6,60,30,620],tatu:['esporte',.105,.13,.6,50,25,600],lobo:['esporte',.11,.142,.55,65,30,640],jaguatirica:['esporte',.095,.115,.5,90,40,760],carcara:['esporte',.09,.1,.32,60,30,900],boi:['pesado',.12,.15,.5,300,150,560]};
+const PNEU={lince:['estreito',.12,.15,.55,55,30,560],quati:['estreito',.115,.145,.55,50,25,520],gaviao:['esporte',.108,.136,.56,55,30,660],onca:['esporte',.108,.135,.6,60,30,620],tatu:['esporte',.105,.13,.6,50,25,600],lobo:['esporte',.11,.142,.55,65,30,640],jaguatirica:['esporte',.095,.115,.5,90,40,760],carcara:['esporte',.09,.1,.32,60,30,900],boi:['pesado',.12,.15,.5,300,150,560]};
 for(const c of LIST){c.L=c.A+c.B;c.mux=MUX[c.id];const[fam,kp,ap,ls,tank,fuel,bfade]=PNEU[c.id];Object.assign(c,{tire:fam,kp,ap,ls,tank,fuelRef:fuel,bfade});Object.assign(c.set,{pf:c.pOpt,pr:c.pOpt,kf:100,kr:100,damp:100,fuel,tyre:'medio'});if(c.drive!=='awd')c.set.split=c.drive==='fwd'?100:0}
 const copy=o=>JSON.parse(JSON.stringify(o));
 return{list:LIST,has:id=>LIST.some(c=>c.id===id),get:id=>LIST.find(c=>c.id===id)||LIST[0],ecu0:id=>copy((LIST.find(c=>c.id===id)||LIST[0]).ecu),set0:id=>copy((LIST.find(c=>c.id===id)||LIST[0]).set)}})();
@@ -493,6 +516,8 @@ const FAM={
 for(const k in FAM){const F=FAM[k],solve=(C,E)=>{const t=Math.tan(Math.PI/(2*C));let a=0,b=30;for(let i=0;i<60;i++){const u=(a+b)/2;if(u-E*(u-Math.atan(u))<t)a=u;else b=u}return a};
  F.ux=solve(F.Cx,F.Ex);F.uy=solve(F.Cy,F.Ey);F.ky0=Math.sin(2*Math.atan(1/F.ky2))}
 /* compostos: aderência no seco e no molhado, desgaste, temperatura ideal e aquecimento */
+/* aderência por piso: asfalto, zebra, grama, brita, terra (seco e molhado). Pneus de pista perdem um terço na terra. */
+const SURF=[1,.93,.5,.62,.66],SURF_W=[1,.82,.46,.66,.52];
 const TYRES={macio:{nome:'Macio',mu:1.035,wet:.9,wear:2.2,dt:-8,heat:1.15},medio:{nome:'Médio',mu:1,wet:1,wear:1,dt:0,heat:1},duro:{nome:'Duro',mu:.972,wet:.97,wear:.5,dt:9,heat:.9},chuva:{nome:'Chuva',mu:.93,wet:1.13,wear:2,dt:-22,heat:1.2}};
 const magic=(u,C,E)=>Math.sin(C*Math.atan(u-E*(u-Math.atan(u))));
 /* forças do pneu para escorregamento longitudinal k e lateral a (tangente da deriva), carga fz e atrito de pico mu */
@@ -613,7 +638,7 @@ for(let k=0;k<4;k++){const wh=w[k],[wx,wy]=WP[k],front=k<2;
  wh.sx=clamp((wh.sx+dt*slipV/rx_)/(1+dt*av/rx_),-3,3);wh.sy=clamp((wh.sy-dt*vt/ry_)/(1+dt*av/ry_),-2,2);
  const low=Math.max(0,1-av/4),kx=wh.sx+slipV*.045*low,ky=wh.sy-vt*.06*low;
  const press=front?S.pf:S.pr,pn=(press-P.pOpt)*(27/P.pOpt),pg=1-.0007*pn*pn,tm=wh.temp*.65+wh.core*.35,tg=1-Math.min(.14,.00004*(tm-P.topt-TY.dt)**2),wg=1-.09*wh.wear-.13*smooth(.65,1,wh.wear);
- const surfMu=grip<1?[1,.82,.46,.66][wh.surf]:[1,.93,.5,.62][wh.surf],mu=P.mu*surfMu*grip*(grip<1?TY.wet:TY.mu)*pg*tg*wg;
+ const surfMu=(P.surf?(grip<1?P.surf[1]:P.surf[0]):grip<1?SURF_W:SURF)[wh.surf],mu=P.mu*surfMu*grip*(grip<1?TY.wet:TY.mu)*pg*tg*wg;
  /* a pressão muda a rigidez: pneu cheio responde antes */
  const bal=P.bal||1,sx=kx*(1+pn*.008),sy=ky*(1+pn*.01)*(front?.96*bal:1.06/bal)*(grip<1?.93:1);
  let fx=0,fy=0;const rho=Math.hypot(sx/P.kp,sy/P.ap);
@@ -623,7 +648,7 @@ for(let k=0;k<4;k++){const wh=w[k],[wx,wy]=WP[k],front=k<2;
  const power=Math.min((Math.abs(fx*slipV)+Math.abs(fy*vt))*hf,60000);
  wh.temp=clamp(wh.temp+dt*(power*TY.heat*(wh.surf<2?.00028:.00004)*(grip<1?.55:1)+av*.012*(wh.surf<2?1:0)-(wh.temp-26)*(.012+.0006*av)*(grip<1?1.35:1)),20,170);
  wh.core+=(wh.temp-wh.core)*dt*.06;wh.wear=Math.min(1,wh.wear+dt*power*(grip<1?.4:1)*1.5e-8*TY.wear*(O.wearUse??1));
- const roll=(wh.surf===2?.055:wh.surf===3?.24:.012)*wh.fz,rf=roll*clamp(vl*2,-1,1);
+ const roll=(wh.surf===2?.055:wh.surf===3?.24:wh.surf===4?.03:.012)*wh.fz,rf=roll*clamp(vl*2,-1,1);
  const bx=(fx-rf)*cd-fy*sd,by=(fx-rf)*sd+fy*cd;Fx+=bx;Fy+=by;Mz+=wx*by-wy*bx;}
 /* controle de estabilidade: compara a rotação do carro com a pedida pelo volante; se a traseira escapa, freia a roda dianteira de fora e corta potência */
 const Esc=[0,0,0,0];this.escOn=false;
@@ -693,8 +718,9 @@ const vt=prof[T.wrap(n.i+Math.round(sp*.22/T.ds))],e=vt-sp;
 return{steer:clamp(-delta*1.12/dmax,-1,1),throttle:clamp(e*.45+.1,0,1)*(1-clamp(Math.abs(car.v)/6,0,.7)),brake:clamp(-e*.3-.05,0,1)}}
 /* perfil de velocidade do piloto automático para um carro numa pista */
 function aiProfile(P,T,k=1){const df=P.df[0]+P.df[2]+(P.df[1]+P.df[3])*.5;
-return T.profile(P.mu*G*.8*P.ai[0]*k,P.mu*G*P.mux*.65*P.ai[1]*k,P.ai[2]*(.78+.22*k),P.mu*.5*RHO*df/P.M*.62*k,T.grip)}
-return{create,pilot,aiProfile,dyno,engine,knockAt,boostRef,boostAvail,tyre,TYRES,FAM,RPM}})();
+const sf=P.surf?P.surf[T.grip<1?1:0]:T.grip<1?SURF_W:SURF;
+return T.profile(P.mu*G*.8*P.ai[0]*k,P.mu*G*P.mux*.65*P.ai[1]*k,P.ai[2]*(.78+.22*k),P.mu*.5*RHO*df/P.M*.62*k,T.grip,sf[4]/sf[0])}
+return{SURF,SURF_W,create,pilot,aiProfile,dyno,engine,knockAt,boostRef,boostAvail,tyre,TYRES,FAM,RPM}})();
 
 /* ===== Base gráfica: matrizes, malhas, texturas procedurais e shaders ===== */
 const V3={add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul:(a,s)=>[a[0]*s,a[1]*s,a[2]*s],dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
@@ -1134,6 +1160,40 @@ CAR.gaviao=()=>{const T=[[2.12,.62,.2,.42,.44],[2.02,.8,.15,.5,.52],[1.7,.885,.1
  /* aerofólio baixo integrado à tampa do porta-malas */
  return{body:B,cabin:C,wing:wingSet(-2.08,1.065,.76,.13,-1.98,.95,.6,.045),pivot:[-2.08,1.065],liv:[9,.3,.37,.76],stripe:[9,9.1],int:[-.04,.045,1.03,1],wheel:[.24,.92,-.35,1],clip:.76,rim:'turbina'}};
 
+/* Lince 2.2T: sedã de rali dos anos 90 levantado, com pneus mistos 245/75 R16 */
+const LIFT_LINCE=.12;
+CAR.lince=()=>{const T=[[2.12,.62,.2,.42,.44],[2.02,.8,.15,.5,.52],[1.7,.885,.15,.63,.64],[1.22,.918,.15,.74,.725],[.78,.875,.16,.765,.8],[.2,.858,.17,.78,.832],[-.4,.868,.17,.81,.852],[-1,.9,.17,.87,.878],[-1.44,.932,.18,.912,.915],[-1.85,.905,.2,.93,.958],[-2.1,.845,.27,.9,.955],[-2.2,.77,.36,.74,.88]];
+ const B=MB(),C=MB(),sec=shell(B,T,[1.08,-1.44],.31,.405);
+ greenhouse(C,[[.92,.68,.66,.8],[.5,.72,.62,1.05],[.08,.74,.58,1.26],[-.45,.74,.575,1.305],[-.9,.72,.55,1.235],[-1.25,.69,.53,1.08],[-1.56,.62,.5,.93]],T,{side:[.7,-1.08],pillar:-.34,front:.1,rear:-.76});
+ /* frente: faixa preta de ponta a ponta com faróis nas extremidades e boca baixa */
+ face(B,[[2.127,.352,.58],[2.127,.352,-.58],[2.12,.43,-.62],[2.12,.43,.62]],[.004,.004,.004],2,[1,.15,0]);
+ for(const s of[1,-1]){const K_=(x,y,o=.008)=>[x,y,(sideZ(sec,x,y)+o)*s];
+  face(B,[[2.134,.362,.29*s],[2.134,.418,.3*s],[2.134,.418,.585*s],[2.134,.362,.575*s]],[1,1,1],5,[1,0,0]);
+  face(B,[K_(2.115,.362),K_(2.115,.418),K_(2.0,.472),K_(2.0,.412)],[1,1,1],5,[.5,.2,s]);
+  face(B,[K_(1.99,.416),K_(1.99,.474),K_(1.89,.5),K_(1.89,.45)],AMB,9,[.35,.2,s]);
+  B.box(2.134,.265,.49*s,.008,.085,.17,[.004,.004,.004],2);ball(B,[2.14,.265,.49*s],.012,.03,.06,[1,1,1],5,6);
+  B.box(-2.19,.74,.56*s,.045,.1,.34,K,6);B.box(-2.19,.665,.62*s,.04,.035,.22,[1,1,1],5);
+  B.box(-.2,.2,.855*s,1.75,.085,.1,BK,2);
+  for(const x of[.12,-.74])B.box(x,.69,(sideZ(sec,x,.69)+.008)*s,.15,.028,.012,BK,2)}
+ B.box(-2.2,.745,0,.022,.05,.78,K,6);
+ B.box(2.07,.17,0,.24,.045,1.52,BK,2);B.box(2.115,.255,0,.04,.12,.82,BK,2);for(let i=0;i<3;i++)B.box(2.142,.215+i*.036,0,.006,.008,.78,[.35,.36,.38],4);
+ seam(B,sec,[[.62,.78],[.64,.34],[.58,.3]]);seam(B,sec,[[-.36,.3],[-.37,.84]]);seam(B,sec,[[-.95,.31],[-1.02,.5],[-1.2,.72],[-1.2,.87]]);
+ seam(B,sec,[[1.62,.52],[.9,.585],[-.4,.61],[-1.85,.66]],.007,[.012,.012,.014],2,.002);
+ B.box(-2.13,.27,0,.2,.13,1.42,BK,2);for(const z of[-.36,-.12,.12,.36])B.box(-2.2,.225,z,.2,.1,.018,BK,2);
+ pipes(B,-2.26,.275,.56,.052);plate(B,-2.215,.565,.42,.12);mirrors(B,.68,.9,.99);wipers(B,.95,.825,.42);
+ B.obox([-.95,1.275,0],[.09,.022,0],[0,.014,0],[0,0,.018],BK,2);
+ /* aerofólio alto sobre pés, como nos sedãs esportivos de rali */
+ const WG=wingSet(-2.05,1.13,.78,.15,-1.97,.955,.6,.05);
+ /* levante: carroceria, cabine e aerofólio sobem juntos (pneu maior + molas e calços) */
+ for(const M of[B,C,WG]){const v=M.raw().v;for(let q=1;q<v.length;q+=12)v[q]+=LIFT_LINCE}
+ const L=LIFT_LINCE,RW=.387;
+ for(const s of[1,-1])for(const xa of[1.08,-1.44]){
+  /* alargadores: arco preto acompanhando a caixa de roda */
+  const n=14,ra=.47;for(let k=0;k<n;k++){const a0=(.12+.76*k/n)*Math.PI,a1=(.12+.76*(k+1)/n)*Math.PI,p=a=>{const x=xa+Math.cos(a)*ra,y=RW+Math.sin(a)*ra;return[x,y,(sideZ(sec,x,Math.max(.2,y-L))+.03)*s]};B.bar(p(a0),p(a1),.035,BK,2)}
+  /* para-barros de rali atrás de cada roda */
+  {const x=xa-.47,z=(sideZ(sec,x,.4)-.06)*s;B.obox([x,.27,z],[.006,0,0],[0,.17,0],[0,0,.13],[.05,.05,.055],2)}}
+ return{body:B,cabin:C,wing:WG,pivot:[-2.05,1.13+LIFT_LINCE],liv:[9,.3+LIFT_LINCE,.37+LIFT_LINCE,.76],stripe:[9,9.1],int:[-.04,.045+LIFT_LINCE,1.03,1],wheel:[.24,.92+LIFT_LINCE,-.35,1],clip:.76+LIFT_LINCE}};
+
 function revolve(B,prof,seg,m,col,uvx){for(let i=0;i<prof.length-1;i++){const[r0,t0]=prof[i],[r1,t1]=prof[i+1];let nr=t1-t0,nt=-(r1-r0);const l=Math.hypot(nr,nt)||1;nr/=l;nt/=l;
  for(let k=0;k<seg;k++){const a=k/seg*6.28318,b=(k+1)/seg*6.28318,V=(r,t,an)=>B.v([Math.cos(an)*r,Math.sin(an)*r,t],[Math.cos(an)*nr,Math.sin(an)*nr,nt],[uvx?uvx(i):0,0],col,m);B.quad(V(r0,t0,a),V(r0,t0,b),V(r1,t1,b),V(r1,t1,a))}}}
 /* roda direita (face externa em +Z), raio de referência 0,32 m */
@@ -1200,7 +1260,11 @@ for(let j=0;j<NZ-1;j++)for(let i=0;i<NX-1;i++){const a=j*NX+i;G.quad(a,a+NX,a+NX
 const R=MB(),prof=T.profile(11,9,80),M=14;
 for(let i=0;i<=T.N;i++){const k=T.wrap(i),braking=Math.min(1,Math.max(0,(prof[T.wrap(k-6)]-prof[T.wrap(k+6)])/5)),n=up(k);
  for(let j=0;j<=M;j++){const d=-HW+2*HW*j/M,r=Math.exp(-(((d-T.line[k])/1.5)**2))*(.25+.28*braking),v=1.02-r;R.v(P(k,d,0),n,[d,i*T.ds],[v,v,v],1)}}
-for(let i=0;i<T.N;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j;R.quad(a,a+1,a+M+2,a+M+1)}
+/* estrada de terra: mesmas fileiras com cascalho batido; o rastro dos carros fica mais escuro */
+const OD=(T.N+1)*(M+1);
+if(T.rali)for(let i=0;i<=T.N;i++){const k=T.wrap(i),n=up(k);
+ for(let j=0;j<=M;j++){const d=-HW+2*HW*j/M,r=Math.exp(-(((Math.abs(d)-1)/.7)**2))*.22,v=1-r;R.v(P(k,d,0),n,[d,i*T.ds],[1.08*v,.9*v,.7*v],4)}}
+for(let i=0;i<T.N;i++)for(let j=0;j<M;j++){const a=(T.rali&&T.dirt[i]?OD:0)+i*(M+1)+j;R.quad(a,a+1,a+M+2,a+M+1)}
 /* zebras, brita, muros */
 const K=MB(),S=MB(),W=[.7,.7,.7],GR=[.3,.32,.35];
 for(let i=0;i<T.N;i++){const j=i+1,s0=i*T.ds,s1=j*T.ds,n0=up(i);
@@ -1700,7 +1764,7 @@ return{BROKERS,connect,validCode,clean,MAXP}})();
 
 /* ===== Carreira: campeonatos, prêmios, compra de carros e conquistas (só regras; a tela fica em app.js) ===== */
 const Career=(()=>{
-const PRICE={quati:0,tatu:10000,boi:22000,gaviao:28000,lobo:32000,carcara:45000,onca:55000,jaguatirica:90000};
+const PRICE={quati:0,tatu:10000,boi:22000,gaviao:28000,lince:30000,lobo:32000,carcara:45000,onca:55000,jaguatirica:90000};
 const PTS=[25,18,15,12,10,8,6,4],SHARE=[1,.7,.5,.34,.24,.18,.12,.1],FINAL=[1,.5,.25];
 const R=(track,sky,laps)=>({track,sky,laps});
 const SERIES=[
@@ -1708,6 +1772,7 @@ const SERIES=[
 {id:'tatu',nome:'Copa Tatu',desc:'Hatches de copa, todos iguais, em pistas apertadas.',cars:['tatu'],ai:1,prize:8000,bonus:10000,rounds:[R('jacarepagua','dia',3),R('norisring','tarde',4),R('zandvoort','nublado',3)]},
 {id:'turbo',nome:'Desafio Turbo',desc:'Sedãs turbo com tração integral. Tem etapa noturna.',cars:['gaviao'],ai:1,prize:10000,bonus:14000,rounds:[R('spielberg','tarde',3),R('interlagos','noite',3),R('monza','dia',3)]},
 {id:'pesados',nome:'Brutos do Asfalto',desc:'Caminhões de corrida: freie muito antes.',cars:['boi'],ai:1,prize:10000,bonus:13000,rounds:[R('norisring','dia',3),R('jacarepagua','tarde',2),R('montreal','nublado',3)]},
+{id:'rali',nome:'Rali Misto',desc:'Estradas de serra com trechos de terra e de asfalto. Pneu misto rende na terra; pneu de pista, no asfalto.',cars:['lince','lobo'],ai:1,prize:13000,bonus:18000,rounds:[R('canastra','dia',3),R('estradareal','tarde',3),R('canastra','chuva',2)]},
 {id:'chuva',nome:'Mestres da Chuva',desc:'Sedãs de rali na pista molhada. Leve pneus de chuva.',cars:['lobo'],ai:1,prize:12000,bonus:16000,rounds:[R('serra','chuva',3),R('spa','chuva',2),R('nurburgring','chuva',3)]},
 {id:'cupe',nome:'Super Cupês',desc:'Cupês e sedãs turbinados contra rivais rápidos.',cars:['onca','lobo'],ai:2,prize:15000,bonus:22000,rounds:[R('silverstone','dia',3),R('montreal','tarde',3),R('interlagos','noite',3)]},
 {id:'resist',nome:'Resistência Noturna',desc:'Seis voltas em Spa à noite, com consumo e desgaste 4 vezes mais rápidos. Planeje a parada.',cars:['gaviao','lobo','onca'],ai:1,prize:36000,bonus:18000,wear:4,stops:true,rounds:[R('spa','noite',6)]},

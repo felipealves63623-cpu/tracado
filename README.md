@@ -39,6 +39,20 @@ Os arquivos baixados ficam no ramo [`biblioteca`](https://github.com/felipealves
 - Online: sala por código ou convite, até 6 pessoas, com ou sem carros do computador.
 - Garagem com acerto, ECU programável e dinamômetro para cada carro.
 
+## Versão para PC com volante e force feedback
+
+Para jogar com volante (testado no projeto para o Logitech G920) e sentir o force feedback, use a versão de PC para Windows 10/11. No navegador o volante também funciona, mas sem força: o navegador não manda force feedback para volantes.
+
+1. Instale o **Logitech G HUB** e ligue o volante.
+2. Baixe o instalador em [Releases](https://github.com/felipealves63623-cpu/tracado/releases) (`PQP-Pisa-no-Freio-Ze-Setup-….exe`) ou o `.zip` portátil (é só extrair e abrir `PQP-Pisa-no-Freio-Ze.exe`).
+3. O programa não tem assinatura digital, então o Windows pode mostrar "O Windows protegeu o computador": toque em **Mais informações** e **Executar assim mesmo**.
+4. No jogo: **Opções e ajudas → Volante → Calibrar volante** e siga os passos (volante, acelerador, freio, embreagem, borboletas, câmera, pausa e câmbio H; os opcionais podem ser pulados).
+5. Ajuste o giro (o mesmo configurado no G HUB e quanto girar para esterçar tudo), a força geral, o peso da direção e o tremor de zebra e terra. Se o volante puxar para o lado errado, ligue **Inverter força**.
+
+O force feedback vem da física do jogo: peso da direção pelo torque de alinhamento dos pneus dianteiros (fica leve quando a frente escorrega), tremor em zebra, terra, grama e brita, e trancos nas batidas. `F11` alterna a tela cheia. O progresso da versão de PC fica separado do salvo no navegador.
+
+Como gerar: `pc/build.sh` (instalador e zip; no Linux sem Wine use `ALVOS=zip pc/build.sh`). O GitHub Actions (`.github/workflows/pc.yml`) gera e publica tudo ao enviar uma tag `pc-v*`. O volante é lido por `pc/volante/volante.c` (DirectInput), que o programa (`pc/main.js`) roda em segundo plano.
+
 ## Como jogar
 
 Abra o endereço acima (ou o `index.html`) em um navegador com WebGL 2, de preferência com o celular deitado.

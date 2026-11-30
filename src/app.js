@@ -9,7 +9,7 @@ const SITE='https://felipealves63623-cpu.github.io/tracado/';
 
 /* ---------- dados salvos ---------- */
 const KEY='tracado-v1';
-const D={opt:{abs:true,tc:true,auto:true,steerHelp:true,ctl:'slide',sens:1,quality:1,sky:'tarde',ai:1,laps:3,vol:.8,ghost:true,cam:0,mode:'hot',track:'interlagos',car:'onca',opp:5,name:'',esc:true,damage:true,wear:1,blur:true},garage:{},rec:{},career:Career.fix()};
+const D={opt:{abs:true,tc:true,auto:true,steerHelp:true,ctl:'slide',sens:1,quality:1,sky:'tarde',ai:1,laps:3,vol:.8,ghost:true,cam:0,mode:'hot',track:'interlagos',car:'onca',opp:5,name:'',esc:true,damage:true,wear:1,blur:true,wheel:null},garage:{},rec:{},career:Career.fix()};
 const finite=v=>typeof v==='number'&&isFinite(v);
 function fixCar(id,g){g=g&&typeof g==='object'?g:{};const s0=Cars.set0(id),e0=Cars.ecu0(id),s=Object.assign({},s0,g.setup),e=Object.assign({},e0,g.ecu);
  for(const k in s0)if(typeof s0[k]==='number'&&!finite(s[k]))s[k]=s0[k];
@@ -154,14 +154,31 @@ function openSetup(){ev=null;screen_='setup';
 function renderOpts(){const tg=(k,l,h)=>`<label class="tg"><input type="checkbox" data-k="${k}" ${O[k]?'checked':''}><span>${l}${h?`<small>${h}</small>`:''}</span></label>`;
 $('#optBody').innerHTML=`<div><h3>Ajudas</h3>${tg('abs','ABS','Impede as rodas de travar')}${tg('tc','Controle de tração','Segura a patinada na saída')}${tg('esc','Controle de estabilidade','Freia uma roda para o carro não rodar')}${tg('auto','Câmbio automático')}${tg('steerHelp','Ajuda de direção','Contraesterço automático em derrapagens')}
 ${seg('ctl','Direção',[['slide','Deslizar'],['buttons','Botões']],O.ctl)}<label class="sl"><span><b>Sensibilidade da direção</b></span><input type="range" id="oSens" min="0.6" max="1.7" step="0.1" value="${O.sens}"></label><small>Acelerador e freio são deslizantes: quanto mais alto o dedo, mais força. Soltar volta a zero.</small>
-<h3>Realismo</h3>${tg('damage','Danos nas batidas','Pioram a aerodinâmica, a direção e o motor')}${seg('wear','Consumo e desgaste',[[0,'Desligado'],[1,'Real'],[4,'Rápido']],O.wear)}<small>Combustível pesa no carro e acaba, e o pneu gasta. "Rápido" faz isso 4 vezes mais depressa. O botão Boxes troca pneus, abastece e conserta. Online não há danos.</small></div>
+${volOpts()}<h3>Realismo</h3>${tg('damage','Danos nas batidas','Pioram a aerodinâmica, a direção e o motor')}${seg('wear','Consumo e desgaste',[[0,'Desligado'],[1,'Real'],[4,'Rápido']],O.wear)}<small>Combustível pesa no carro e acaba, e o pneu gasta. "Rápido" faz isso 4 vezes mais depressa. O botão Boxes troca pneus, abastece e conserta. Online não há danos.</small></div>
 <div><h3>Imagem e som</h3>${seg('quality','Gráficos',[[0,'Leve'],[1,'Médio'],[2,'Alto']],O.quality)}<small>Alto liga sombras distantes e suavização mais forte. Use Leve se o jogo engasgar.</small>
 ${tg('ghost','Carro fantasma da melhor volta')}${tg('blur','Desfoque de velocidade','Nos gráficos Médio e Alto')}<label class="sl"><span><b>Volume</b></span><input type="range" id="oVol" min="0" max="1" step="0.05" value="${O.vol}"></label><button type="button" class="btn ghost" id="oWipe" ${Object.keys(D.rec).length?'':'disabled'}>Apagar todos os tempos</button>
 <p class="credits">Traçados de Interlagos, Spielberg, Norisring, Monza, Spa, Silverstone, Nürburgring, Brands Hatch, Montreal e Zandvoort: TUMFTM racetrack-database (LGPL-3.0), com dados © colaboradores do OpenStreetMap. Jacarepaguá: bacinger/f1-circuits (MIT). Relevo aproximado. Formato e coeficientes do pneu: Project Chrono (BSD-3-Clause, © projectchrono.org). Fotos de asfalto, grama, concreto e céus: Poly Haven (CC0). Carros e cenários originais.</p></div>`;
 $('#optBody').querySelectorAll('[data-k]').forEach(i=>i.onchange=()=>{O[i.dataset.k]=i.checked;save()});
 segBind($('#optBody'),(k,v)=>{O[k]=v;save();if(k==='quality'){scale=1;resize();loadScene(T.id,sceneSky)}renderOpts()});
-$('#oSens').oninput=e=>{O.sens=+e.target.value;save()};$('#oVol').oninput=e=>{O.vol=+e.target.value;Sound.setVol(O.vol);save()};
+$('#oSens').oninput=e=>{O.sens=+e.target.value;save()};volBind();$('#oVol').oninput=e=>{O.vol=+e.target.value;Sound.setVol(O.vol);save()};
 let sure=false;$('#oWipe').onclick=e=>{if(!sure){sure=true;e.target.textContent='Toque de novo para apagar';return}D.rec={};save();renderOpts()}}
+
+/* ---------- volante ---------- */
+let WC=Volante.config(O.wheel);
+const volSave=c=>{WC=Volante.config(c);O.wheel=Object.assign({},WC);save()};
+function volOpts(){const s=Volante.estado(),ok=s.ok,cal=!!(WC.map&&WC.map.dir),sl=(id,l,min,max,st,v,txt)=>`<label class="sl"><span><b>${l}</b> <em id="${id}V">${txt}</em></span><input type="range" id="${id}" min="${min}" max="${max}" step="${st}" value="${v}"></label>`;
+ const est=ok?`<b>${esc(s.nome||'Volante')}</b> — ${s.fonte==='pc'?(s.ff?'com force feedback':'sem force feedback'):'no navegador, sem force feedback (use o programa de PC para ter força)'}`:(Volante.nativo?'Nenhum volante ligado. Ligue o volante com o Logitech G HUB aberto.':'Nenhum volante ou controle ligado.');
+ return `<h3>Volante</h3><p class="vol-est" data-ok="${ok}">${est}</p><p class="vol-est">${cal?'Calibrado.':'Ainda não calibrado: o volante só funciona depois da calibração.'}</p>
+<button type="button" class="btn" id="oCal" ${ok?'':'disabled'}>${cal?'Calibrar de novo':'Calibrar volante'}</button>
+${sl('oHub','Giro configurado no G HUB',270,1080,90,WC.hub,WC.hub+'°')}${sl('oGiro','Giro para esterçar tudo',180,900,30,WC.giro,WC.giro+'°')}<small>Com 900° no G HUB e 450° aqui, meia volta para cada lado vira as rodas até o fim, como num carro de rua.</small>
+${sl('oFor','Força geral',0,1,.05,WC.forca,Math.round(WC.forca*100)+'%')}${sl('oPeso','Peso da direção',0,2,.1,WC.peso,Math.round(WC.peso*100)+'%')}${sl('oPista','Tremor de zebra e terra',0,1,.05,WC.pista,Math.round(WC.pista*100)+'%')}
+<label class="tg"><input type="checkbox" id="oInv" ${WC.inverte?'checked':''}><span>Inverter força<small>Ligue se o volante puxar para o lado da curva em vez de voltar ao centro</small></span></label>
+<label class="tg"><input type="checkbox" id="oEmb" ${WC.embreagem?'checked':''}><span>Câmbio H só com embreagem<small>Engatar exige pisar na embreagem</small></span></label>`}
+function volBind(){const b=$('#oCal');if(b)b.onclick=()=>Volante.calibrar($('#optBody'),renderOpts,volSave);
+ for(const[id,k,f]of[['oHub','hub',v=>v+'°'],['oGiro','giro',v=>v+'°'],['oFor','forca',v=>Math.round(v*100)+'%'],['oPeso','peso',v=>Math.round(v*100)+'%'],['oPista','pista',v=>Math.round(v*100)+'%']]){const el=$('#'+id);if(el)el.oninput=e=>{const c=Object.assign({},WC,{[k]:+e.target.value});volSave(c);$('#'+id+'V').textContent=f(+e.target.value)}}
+ for(const[id,k]of[['oInv','inverte'],['oEmb','embreagem']]){const el=$('#'+id);if(el)el.onchange=e=>volSave(Object.assign({},WC,{[k]:e.target.checked}))}}
+/* a tela de opções acompanha o volante sendo ligado ou desligado */
+Volante.ouvir(()=>{if(screen_==='opts'&&!document.querySelector('.vol-cal')){const est=document.querySelector('.vol-est');if(est&&est.dataset.ok!==String(Volante.estado().ok)){renderOpts()}}});
 
 /* ---------- online ---------- */
 let net=null,netToken=0,netState='home',netError='',roomDead='',lastSend=0,resultT=0,drawnLobby='';
@@ -260,8 +277,11 @@ function readInput(dt){if(autoP&&player){player.prof=player.prof||Phys.aiProfile
  kGas=keys.arrowup||keys.w?Math.min(1,kGas+dt*7):0;kBrk=keys.arrowdown||keys.s||keys[' ']?Math.min(1,kBrk+dt*8):0;
  inp.steer=sp?In.steer:kSteer;inp.throttle=Math.max(In.gas,kGas);inp.brake=Math.max(In.brk,kBrk);
  let pad=null;try{pad=[...(navigator.getGamepads?navigator.getGamepads():[])].find(p=>p&&p.connected)}catch(e){}
- if(pad){const a=pad.axes[0]||0,b=i=>pad.buttons[i]?pad.buttons[i].value:0;if(Math.abs(a)>.08)inp.steer=Math.sign(a)*Math.pow((Math.abs(a)-.08)/.92,1.4);inp.throttle=Math.max(inp.throttle,b(7));inp.brake=Math.max(inp.brake,b(6));
-  for(const[i,f]of[[5,()=>gearStep(1)],[4,()=>gearStep(-1)],[3,nextCam],[9,pause]]){const v=b(i)>.5;if(v&&!padPrev[i])f();padPrev[i]=v}}}
+ if(pad&&!Volante.ativo()){const a=pad.axes[0]||0,b=i=>pad.buttons[i]?pad.buttons[i].value:0;if(Math.abs(a)>.08)inp.steer=Math.sign(a)*Math.pow((Math.abs(a)-.08)/.92,1.4);inp.throttle=Math.max(inp.throttle,b(7));inp.brake=Math.max(inp.brake,b(6));
+  for(const[i,f]of[[5,()=>gearStep(1)],[4,()=>gearStep(-1)],[3,nextCam],[9,pause]]){const v=b(i)>.5;if(v&&!padPrev[i])f();padPrev[i]=v}}
+ /* volante calibrado (G920 e outros): direção, pedais, borboletas e câmbio H */
+ if(Volante.ativo()){const ev=Volante.aplicar(inp);if(ev){if(ev.subir)gearStep(1);if(ev.descer)gearStep(-1);if(ev.cam)nextCam();if(ev.pausa)pause();
+  const c=player&&player.car;if(c&&ev.marcha!=null&&!O.auto&&mode!=='menu'&&c.gear!==ev.marcha&&!(ev.marcha<0&&Math.abs(c.u)>2))c.shift(ev.marcha)}}}
 
 /* ---------- simulação ---------- */
 let accum=0,tick=0,msgT=0,warnT=0;
@@ -516,7 +536,7 @@ function frame(ts){requestAnimationFrame(frame);const raw=last?ts-last:16.7;last
  if(mode==='menu'&&C.cockpit)C.cockpit=false;
  const f=screen_==='garage'?cars[0]:poseOf(player);
  R.render({cam:C,cars,sky:sceneSky,time:clock,quality:O.quality,shadowRes:QUAL[O.quality].shadow,focus:[f.x,f.z,-f.y],trackLen:T.length,trackHW:T.HW,lights,green,speed:screen_==='drive'?Math.abs(player.car.u):0,blur:O.blur&&cam!==4&&!rp});
- for(const e of ents)if(e.car.hit>0){if(e===player&&e.car.hit>1.5&&screen_==='drive'){e.dirty=true;Sound.crash(e.car.hit);try{navigator.vibrate&&navigator.vibrate(Math.min(120,e.car.hit*14))}catch(_){}}e.car.hit=0}
+ for(const e of ents)if(e.car.hit>0){if(e===player&&e.car.hit>1.5&&screen_==='drive'){e.dirty=true;Volante.batida(e.car.hit);Sound.crash(e.car.hit);try{navigator.vibrate&&navigator.vibrate(Math.min(120,e.car.hit*14))}catch(_){}}e.car.hit=0}
  if(screen_==='drive'){hudT+=dt;if(hudT>.032){hudT=0;hud();drawDash();drawTyres();drawMini()}}
  const c=player.car,S=player.spec,driving=screen_==='drive'&&mode!=='menu';
  if(dy){const g=Cars.get(O.car);Sound.update({on:true,voice:g.sound,rs:g.rs,rpm:dy.rpm,boost:dy.boost,throttle:1,limit:false,speed:0,skid:0,dirt:0,kerb:false,blow:0,gear:1,cockpit:false,shifting:false,wet:0})}
@@ -524,6 +544,8 @@ function frame(ts){requestAnimationFrame(frame);const raw=last?ts-last:16.7;last
   Sound.update({on:true,voice:S.sound,rs:S.rs,rpm:c.rpm,boost:c.boost,throttle:c.throttle*c.tcCut,limit:c.limiting,speed:Math.hypot(c.u,c.v),skid,dirt,kerb,blow:c.blow,gear:c.gear,cockpit:cam===2,shifting:c.shiftT>0,wet:T.grip<1?1:0})}
  else if(rp&&rp.play&&!rp.photo){Sound.update({on:true,voice:S.sound,rs:S.rs,rpm:c.rpm,boost:c.throttle*S.boostMax*.6,throttle:c.throttle,limit:false,speed:Math.hypot(c.u,c.v),skid:0,dirt:0,kerb:false,blow:0,gear:3,cockpit:rp.cam===2,shifting:false,wet:T.grip<1?1:0})}
  else Sound.update({on:false});
+ if(driving&&run)Volante.forcas(player,dt);else Volante.parar();
+ for(const a of Volante.avisos())toast(a,2.5);
 }
 addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,250));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(screen_==='drive')pause();store();Sound.suspend()}else{last=0;if(screen_!=='menu')Sound.init()}});

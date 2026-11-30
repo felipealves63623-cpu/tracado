@@ -3,7 +3,11 @@ const Tracks=(()=>{
 const DS=2,KW=1.35;
 /* Autódromo Serra Verde: traçado original do jogo (pontos de controle) */
 const SERRA=[-200,0,60,0,300,0,405,18,455,80,438,150,375,172,300,152,232,160,205,222,243,282,335,305,405,355,402,430,330,470,215,452,100,415,-20,408,-105,362,-112,285,-70,225,-95,170,-175,150,-262,190,-352,215,-428,165,-440,80,-385,18,-300,0];
-/* elev: [fração da volta, altura em metros]. O relevo é aproximado, feito à mão. */
+/* Rali misto: traçados originais do jogo, estradas de serra com trechos de terra e de asfalto */
+const CANASTRA=[0,-314,119,-307,166,-300,201,-295,235,-296,273,-303,313,-313,350,-318,378,-313,387,-294,375,-261,349,-222,324,-187,314,-163,327,-150,362,-142,411,-131,462,-104,501,0,518,116,507,162,474,187,428,196,379,197,338,195,310,197,295,205,289,219,285,236,279,253,268,268,252,281,233,294,210,309,181,327,135,347,0,364,-146,374,-205,371,-241,353,-257,324,-259,288,-255,255,-255,231,-268,223,-300,228,-346,241,-398,253,-444,256,-471,245,-473,217,-449,177,-407,130,-361,81,-324,0,-306,-69,-311,-99,-336,-132,-372,-170,-406,-211,-429,-248,-436,-277,-422,-294,-396,-301,-365,-303,-335,-304,-305,-305,-276,-307,-244,-308,-210,-308,-170,-308,-121,-310];
+const ESTRADA=[0,-357,179,-360,261,-368,328,-375,379,-371,407,-351,412,-317,404,-281,402,-253,416,-237,447,-230,484,-223,517,-210,549,-191,586,-164,624,-123,652,0,655,129,626,176,576,200,526,213,495,228,487,251,491,280,486,306,456,317,405,312,348,300,300,294,267,305,235,332,182,366,0,393,-202,405,-286,404,-346,395,-391,382,-423,364,-438,338,-432,300,-410,258,-391,223,-397,205,-440,203,-512,208,-589,204,-642,180,-655,129,-635,0,-603,-119,-577,-162,-566,-196,-561,-227,-548,-252,-520,-268,-482,-275,-449,-283,-424,-295,-404,-311,-379,-326,-344,-337,-300,-343,-247,-348,-176,-354];
+/* elev: [fração da volta, altura em metros]. O relevo é aproximado, feito à mão.
+   terra: trechos de estrada de terra, em [início, fim] como fração da volta (o resto é asfalto). */
 const DEFS=[
 {id:'interlagos',name:'Interlagos',local:'São Paulo',HW:6.4,data:'interlagos',theme:{trees:.75,pine:.15,palm:.1,city:1,hills:.45},
  elev:[[0,0],[.05,1],[.087,0],[.108,-4],[.147,-9],[.22,-13],[.3,-17],[.345,-27],[.4,-33],[.47,-23],[.54,-17],[.575,-22],[.635,-20],[.7,-29],[.76,-37],[.8,-31],[.86,-18],[.93,-6]]},
@@ -24,6 +28,10 @@ const DEFS=[
 {id:'brands',name:'Brands Hatch',local:'Inglaterra',HW:5.8,data:'brands',theme:{trees:1.2,pine:.35,palm:0,city:0,hills:1.4},
  elev:[[0,0],[.09,-20],[.17,-8],[.27,-22],[.36,-9],[.47,-3],[.58,-17],[.7,-6],[.82,-12],[.92,-2]]},
 {id:'montreal',name:'Montreal',local:'Canadá',HW:6.2,data:'montreal',theme:{trees:.95,pine:.2,palm:0,city:1.1,hills:.15},elev:null},
+{id:'canastra',name:'Rali Serra da Canastra',local:'Rali misto, traçado original',HW:4.6,ctrl:CANASTRA,theme:{trees:.7,pine:.1,palm:0,city:0,hills:2.2},rali:true,
+ terra:[[.13,.47],[.58,.9]],elev:[[0,0],[.1,4],[.2,16],[.3,28],[.4,22],[.5,9],[.6,14],[.7,26],[.8,15],[.9,4]]},
+{id:'estradareal',name:'Rali Estrada Real',local:'Rali misto, traçado original',HW:4.8,ctrl:ESTRADA,theme:{trees:.9,pine:0,palm:.2,city:0,hills:1.6},rali:true,
+ terra:[[.2,.42],[.55,.68],[.78,.93]],elev:[[0,0],[.12,-6],[.25,-15],[.37,-8],[.5,6],[.62,13],[.75,5],[.88,-3]]},
 {id:'zandvoort',name:'Zandvoort',local:'Países Baixos',HW:5.9,data:'zandvoort',theme:{trees:.35,pine:.6,palm:0,city:.15,hills:1.1},
  elev:[[0,0],[.12,1],[.21,9],[.33,3],[.45,10],[.58,1],[.73,7],[.88,0]]}];
 
@@ -57,6 +65,8 @@ const z=new Float32Array(N),slope=new Float32Array(N),vc=new Float32Array(N);
 if(D.elev){for(let i=0;i<N;i++)z[i]=periodic(D.elev,i/N);for(let r=0;r<40;r++){const c=z.slice();for(let i=0;i<N;i++)z[i]=(c[wrap(i-2)]+c[i]+c[wrap(i+2)])/3}}
 for(let i=0;i<N;i++)slope[i]=(z[wrap(i+2)]-z[wrap(i-2)])/(4*ds);
 for(let i=0;i<N;i++)vc[i]=(slope[wrap(i+3)]-slope[wrap(i-3)])/(6*ds);
+/* piso: 1 = estrada de terra */
+const dirt=new Uint8Array(N);if(D.terra)for(const[a,b]of D.terra)for(let i=Math.floor(a*N);i<Math.ceil(b*N);i++)dirt[wrap(i)]=1;
 /* índice espacial */
 const CELL=32,hash=new Map(),key=(a,b)=>(a+4096)*8192+b+4096;
 for(let i=0;i<N;i++){const h=key(Math.floor(px[i]/CELL),Math.floor(py[i]/CELL));let l=hash.get(h);if(!l)hash.set(h,l=[]);l.push(i)}
@@ -72,13 +82,15 @@ const lc=new Float32Array(N);
 for(let i=0;i<N;i++){const P=q=>{const j=wrap(i+q);return[px[j]+nx[j]*line[j],py[j]+ny[j]*line[j]]};const a=P(-5),b=P(0),c=P(5);
 const A=Math.hypot(b[0]-a[0],b[1]-a[1]),B=Math.hypot(c[0]-b[0],c[1]-b[1]),C=Math.hypot(c[0]-a[0],c[1]-a[1]),cr2=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);lc[i]=2*cr2/(A*B*C)}
 /* velocidade possível em cada ponto. aero: ganho de aderência lateral por v² */
-function profile(aLat,aBrk,vMax,aero=0,grip=1){const v=new Float32Array(N),al=aLat*grip,ab=aBrk*grip,ae=aero*grip;
- for(let i=0;i<N;i++){const c=Math.abs(lc[i]);let q=c>ae+1e-5?Math.sqrt(al/(c-ae)):vMax;q=Math.min(q,vMax);const g=1+Math.max(-.3,Math.min(.15,q*q*vc[i]/9.81));v[i]=Math.min(q,c>ae+1e-5?Math.sqrt(al*g/(c-ae)):vMax)}
- for(let r=0;r<2;r++)for(let i=N-1;i>=0;i--){const j=wrap(i+1),dec=Math.max(2,ab+ae*.7*v[j]*v[j]+9.81*slope[i]+Math.min(0,v[j]*v[j]*vc[i])*.8);v[i]=Math.min(v[i],Math.sqrt(v[j]*v[j]+2*dec*ds))}return v}
+function profile(aLat,aBrk,vMax,aero=0,grip=1,dk=.66){const v=new Float32Array(N),ab0=aBrk*grip,ae=aero*grip;
+ const gk=i=>dirt[i]?dk:1;
+ for(let i=0;i<N;i++){const al=aLat*grip*gk(i),c=Math.abs(lc[i]);let q=c>ae+1e-5?Math.sqrt(al/(c-ae)):vMax;q=Math.min(q,vMax);const g=1+Math.max(-.3,Math.min(.15,q*q*vc[i]/9.81));v[i]=Math.min(q,c>ae+1e-5?Math.sqrt(al*g/(c-ae)):vMax)}
+ for(let r=0;r<2;r++)for(let i=N-1;i>=0;i--){const j=wrap(i+1),ab=ab0*gk(i),dec=Math.max(2,ab+ae*.7*v[j]*v[j]+9.81*slope[i]+Math.min(0,v[j]*v[j]*vc[i])*.8);v[i]=Math.min(v[i],Math.sqrt(v[j]*v[j]+2*dec*ds))}return v}
 /* zebras, caixas de brita e muros */
 const dil=(f,r)=>{const o=f.slice();for(let i=0;i<N;i++)if(f[i])for(let q=-r;q<=r;q++)if(!o[wrap(i+q)])o[wrap(i+q)]=f[i];return o};
 const kerb=dil(Uint8Array.from(curv,q=>Math.abs(q)>1/140?1:0),7);
 const gravel=dil(Int8Array.from(curv,q=>Math.abs(q)>1/62?(q>0?-1:1):0),9);
+for(let i=0;i<N;i++)if(dirt[i]){kerb[i]=0;gravel[i]=0}
 const wl=new Float32Array(N),wr=new Float32Array(N),base=HW+7.3;
 for(let i=0;i<N;i++){wl[i]=gravel[i]>0?base+5.5:base;wr[i]=gravel[i]<0?base+5.5:base}
 /* o muro nunca invade outro trecho da pista nem dobra por dentro das curvas */
@@ -89,13 +101,13 @@ function nearest(x,y,hint){let bi=-1,bd=1e18;
  if(hint>=0)for(let q=-14;q<=14;q++){const j=wrap(hint+q),d=(px[j]-x)**2+(py[j]-y)**2;if(d<bd){bd=d;bi=j}}
  if(bi<0||bd>900){const f=find(x,y,64);if(f>=0){if((px[f]-x)**2+(py[f]-y)**2<bd)bi=f}else for(let j=0;j<N;j++){const d=(px[j]-x)**2+(py[j]-y)**2;if(d<bd){bd=d;bi=j}}}
  const dx=x-px[bi],dy=y-py[bi];return{i:bi,d:dx*nx[bi]+dy*ny[bi],along:dx*tx[bi]+dy*ty[bi]}}
-/* 0 asfalto, 1 zebra, 2 grama, 3 brita */
-function surface(i,d){const a=Math.abs(d);if(a<=HW)return 0;if(kerb[i]&&a<=HW+KW)return 1;if(gravel[i]&&Math.sign(d)===gravel[i]&&a>HW+2.4)return 3;return 2}
+/* 0 asfalto, 1 zebra, 2 grama, 3 brita, 4 terra */
+function surface(i,d){const a=Math.abs(d);if(a<=HW)return dirt[i]?4:0;if(dirt[i]&&a<=HW+.6)return 4;if(kerb[i]&&a<=HW+KW)return 1;if(gravel[i]&&Math.sign(d)===gravel[i]&&a>HW+2.4)return 3;return 2}
 const zAt=(i,along)=>z[i]+slope[i]*Math.max(-3,Math.min(3,along||0));
 let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<N;i++){x0=Math.min(x0,px[i]);x1=Math.max(x1,px[i]);y0=Math.min(y0,py[i]);y1=Math.max(y1,py[i])}
-return{id:D.id,name:D.name,local:D.local,theme:D.theme,N,ds,length:total,HW,KW,px,py,tx,ty,nx,ny,curv,line,lineCurv:lc,kerb,gravel,wl,wr,z,slope,vc,box:[x0,x1,y0,y1],wrap,nearest,find,surface,zAt,profile,grip:1}}
+return{id:D.id,name:D.name,local:D.local,theme:D.theme,N,ds,length:total,HW,KW,px,py,tx,ty,nx,ny,curv,line,lineCurv:lc,kerb,gravel,dirt,rali:!!D.rali,wl,wr,z,slope,vc,box:[x0,x1,y0,y1],wrap,nearest,find,surface,zAt,profile,grip:1}}
 
 const cache={};
-return{list:DEFS.map(d=>({id:d.id,name:d.name,local:d.local})),
+return{list:DEFS.map(d=>({id:d.id,name:d.name,local:d.local,rali:!!d.rali})),
  has:id=>DEFS.some(d=>d.id===id),
  get(id){const D=DEFS.find(d=>d.id===id)||DEFS[0];return cache[D.id]||(cache[D.id]=build(D))}}})();

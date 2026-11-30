@@ -1,6 +1,6 @@
 /* ===== Carreira: campeonatos, prêmios, compra de carros e conquistas (só regras; a tela fica em app.js) ===== */
 const Career=(()=>{
-const PRICE={quati:0,tatu:10000,boi:22000,gaviao:28000,lobo:32000,carcara:45000,onca:55000,jaguatirica:90000};
+const PRICE={quati:0,tatu:10000,boi:22000,gaviao:28000,lince:30000,lobo:32000,carcara:45000,onca:55000,jaguatirica:90000};
 const PTS=[25,18,15,12,10,8,6,4],SHARE=[1,.7,.5,.34,.24,.18,.12,.1],FINAL=[1,.5,.25];
 const R=(track,sky,laps)=>({track,sky,laps});
 const SERIES=[
@@ -8,6 +8,7 @@ const SERIES=[
 {id:'tatu',nome:'Copa Tatu',desc:'Hatches de copa, todos iguais, em pistas apertadas.',cars:['tatu'],ai:1,prize:8000,bonus:10000,rounds:[R('jacarepagua','dia',3),R('norisring','tarde',4),R('zandvoort','nublado',3)]},
 {id:'turbo',nome:'Desafio Turbo',desc:'Sedãs turbo com tração integral. Tem etapa noturna.',cars:['gaviao'],ai:1,prize:10000,bonus:14000,rounds:[R('spielberg','tarde',3),R('interlagos','noite',3),R('monza','dia',3)]},
 {id:'pesados',nome:'Brutos do Asfalto',desc:'Caminhões de corrida: freie muito antes.',cars:['boi'],ai:1,prize:10000,bonus:13000,rounds:[R('norisring','dia',3),R('jacarepagua','tarde',2),R('montreal','nublado',3)]},
+{id:'rali',nome:'Rali Misto',desc:'Estradas de serra com trechos de terra e de asfalto. Pneu misto rende na terra; pneu de pista, no asfalto.',cars:['lince','lobo'],ai:1,prize:13000,bonus:18000,rounds:[R('canastra','dia',3),R('estradareal','tarde',3),R('canastra','chuva',2)]},
 {id:'chuva',nome:'Mestres da Chuva',desc:'Sedãs de rali na pista molhada. Leve pneus de chuva.',cars:['lobo'],ai:1,prize:12000,bonus:16000,rounds:[R('serra','chuva',3),R('spa','chuva',2),R('nurburgring','chuva',3)]},
 {id:'cupe',nome:'Super Cupês',desc:'Cupês e sedãs turbinados contra rivais rápidos.',cars:['onca','lobo'],ai:2,prize:15000,bonus:22000,rounds:[R('silverstone','dia',3),R('montreal','tarde',3),R('interlagos','noite',3)]},
 {id:'resist',nome:'Resistência Noturna',desc:'Seis voltas em Spa à noite, com consumo e desgaste 4 vezes mais rápidos. Planeje a parada.',cars:['gaviao','lobo','onca'],ai:1,prize:36000,bonus:18000,wear:4,stops:true,rounds:[R('spa','noite',6)]},

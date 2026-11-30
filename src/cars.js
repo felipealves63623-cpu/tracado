@@ -46,6 +46,17 @@ const LIST=[
  ecu:ecu([.55,.95,1.08,1.1,1.05,.95,.8],IGN,7500,5000),set:{bias:65,wing:4,diff:45,final:4.25,arb:50,split:44,paint:'#8e1230'},
  len:[2.16,2.24],wid:.93,sound:['i4',.95],ai:[.99,.97,76],
  cam:{d:5.95,h:2.15,eye:[-.26,1.16,-.34],hood:[.9,1.14]},wheelW:[.98,.98]},
+{id:'lince',name:'Lince 2.2T',tipo:'Sedã de rali dos anos 90',drive:'rwd',
+ /* sedã dos anos 90 convertido: tração traseira, 2.2 turbo, levantado 14 cm e pneu misto 245/75 R16 */
+ M:1240,A:1.08,B:1.44,TW:1.52,H:.58,IZ:1820,R:.387,IW:1.9,IE:.17,
+ ratios:[3.45,2.18,1.58,1.2,.97,.8],rev:3.3,rs:1.05,tq:1.1,fr:.95,bg:.9,kb:1,boostCap:2.3,boostMax:1.7,lag:1.15,idle:900,clutch:700,
+ limits:[6000,7400],launches:[3000,5500],mu:1.28,fz0:3050,topt:75,brk:5800,cda:1.05,wd:.11,df:[.1,.12,.15,.35],steerMax:.58,rl:1.25,bal:.85,
+ sus:{f:[1.85,1.45],z:.78,arb:.4,hrc:.08,hpc:.14},pOpt:30,pRange:[22,38],finals:[3.9,5.4],
+ /* pneu misto: [seco, molhado] em asfalto, zebra, grama, brita e terra */
+ surf:[[1,.93,.62,.74,.94],[1,.84,.55,.72,.8]],
+ ecu:ecu([.55,.95,1.1,1.1,1.05,.95,.8],IGN,7000,4500),set:{bias:66,wing:4,diff:30,final:4.6,arb:40,paint:'#3a3b3d'},
+ len:[2.16,2.24],wid:.96,sound:['i4',.9],ai:[.98,.97,72],
+ cam:{d:6.25,h:2.42,eye:[-.26,1.28,-.34],hood:[.9,1.26]},wheelW:[.9,.9]},
 {id:'jaguatirica',name:'Jaguatirica GT',tipo:'Gran turismo',drive:'rwd',
  M:1270,A:1.36,B:1.34,TW:1.7,H:.4,IZ:1720,R:.34,IW:1.35,IE:.16,
  ratios:[2.9,2.12,1.68,1.38,1.17,1.0],rev:3.1,rs:.97,tq:2.4,fr:1.6,bg:.9,kb:1,boostCap:2.3,boostMax:1,lag:.6,idle:1100,clutch:1000,
@@ -72,9 +83,9 @@ const LIST=[
  len:[3.05,3.25],wid:1.26,sound:['diesel',1.5],ai:[.93,.9,44],
  cam:{d:11.2,h:4.3,eye:[2.05,2.55,-.55],hood:[3.2,2.4]},wheelW:[1.25,1.25],dual:true}];
 /* aderência longitudinal em relação à lateral */
-const MUX={onca:.9,tatu:.9,quati:.9,gaviao:.9,lobo:.9,jaguatirica:.93,carcara:.97,boi:.92};
+const MUX={lince:.9,onca:.9,tatu:.9,quati:.9,gaviao:.9,lobo:.9,jaguatirica:.93,carcara:.97,boi:.92};
 /* pneu: família, escorregamento do pico (longitudinal e deriva), peso da sensibilidade à carga; tanque (L), combustível padrão e fade do freio (°C) */
-const PNEU={quati:['estreito',.115,.145,.55,50,25,520],gaviao:['esporte',.108,.136,.56,55,30,660],onca:['esporte',.108,.135,.6,60,30,620],tatu:['esporte',.105,.13,.6,50,25,600],lobo:['esporte',.11,.142,.55,65,30,640],jaguatirica:['esporte',.095,.115,.5,90,40,760],carcara:['esporte',.09,.1,.32,60,30,900],boi:['pesado',.12,.15,.5,300,150,560]};
+const PNEU={lince:['estreito',.12,.15,.55,55,30,560],quati:['estreito',.115,.145,.55,50,25,520],gaviao:['esporte',.108,.136,.56,55,30,660],onca:['esporte',.108,.135,.6,60,30,620],tatu:['esporte',.105,.13,.6,50,25,600],lobo:['esporte',.11,.142,.55,65,30,640],jaguatirica:['esporte',.095,.115,.5,90,40,760],carcara:['esporte',.09,.1,.32,60,30,900],boi:['pesado',.12,.15,.5,300,150,560]};
 for(const c of LIST){c.L=c.A+c.B;c.mux=MUX[c.id];const[fam,kp,ap,ls,tank,fuel,bfade]=PNEU[c.id];Object.assign(c,{tire:fam,kp,ap,ls,tank,fuelRef:fuel,bfade});Object.assign(c.set,{pf:c.pOpt,pr:c.pOpt,kf:100,kr:100,damp:100,fuel,tyre:'medio'});if(c.drive!=='awd')c.set.split=c.drive==='fwd'?100:0}
 const copy=o=>JSON.parse(JSON.stringify(o));
 return{list:LIST,has:id=>LIST.some(c=>c.id===id),get:id=>LIST.find(c=>c.id===id)||LIST[0],ecu0:id=>copy((LIST.find(c=>c.id===id)||LIST[0]).ecu),set0:id=>copy((LIST.find(c=>c.id===id)||LIST[0]).set)}})();

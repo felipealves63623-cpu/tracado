@@ -32,6 +32,8 @@ const DEFS=[
  terra:[[.13,.47],[.58,.9]],elev:[[0,0],[.1,4],[.2,16],[.3,28],[.4,22],[.5,9],[.6,14],[.7,26],[.8,15],[.9,4]]},
 {id:'estradareal',name:'Rali Estrada Real',local:'Rali misto, traçado original',HW:4.8,ctrl:ESTRADA,theme:{trees:.9,pine:0,palm:.2,city:0,hills:1.6},rali:true,
  terra:[[.2,.42],[.55,.68],[.78,.93]],elev:[[0,0],[.12,-6],[.25,-15],[.37,-8],[.5,6],[.62,13],[.75,5],[.88,-3]]},
+/* pista de arrancada: reta de 1,3 km com duas faixas (largada em x = 0, chegada a 201 ou 402 m) e volta pelo retorno */
+{id:'arrancada',name:'Arrancada',local:'Reta de 402 m, duas faixas',HW:6.6,drag:true,ctrl:[-420,0,-150,0,150,0,450,0,750,0,1000,0,1120,18,1170,80,1120,142,1000,160,500,160,0,160,-420,160,-540,142,-590,80,-540,18],startX:0,theme:{trees:.45,pine:.1,palm:.35,city:1.2,hills:.6},elev:null},
 {id:'zandvoort',name:'Zandvoort',local:'Países Baixos',HW:5.9,data:'zandvoort',theme:{trees:.35,pine:.6,palm:0,city:.15,hills:1.1},
  elev:[[0,0],[.12,1],[.21,9],[.33,3],[.45,10],[.58,1],[.73,7],[.88,0]]}];
 
@@ -105,9 +107,9 @@ function nearest(x,y,hint){let bi=-1,bd=1e18;
 function surface(i,d){const a=Math.abs(d);if(a<=HW)return dirt[i]?4:0;if(dirt[i]&&a<=HW+.6)return 4;if(kerb[i]&&a<=HW+KW)return 1;if(gravel[i]&&Math.sign(d)===gravel[i]&&a>HW+2.4)return 3;return 2}
 const zAt=(i,along)=>z[i]+slope[i]*Math.max(-3,Math.min(3,along||0));
 let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<N;i++){x0=Math.min(x0,px[i]);x1=Math.max(x1,px[i]);y0=Math.min(y0,py[i]);y1=Math.max(y1,py[i])}
-return{id:D.id,name:D.name,local:D.local,theme:D.theme,N,ds,length:total,HW,KW,px,py,tx,ty,nx,ny,curv,line,lineCurv:lc,kerb,gravel,dirt,rali:!!D.rali,wl,wr,z,slope,vc,box:[x0,x1,y0,y1],wrap,nearest,find,surface,zAt,profile,grip:1}}
+return{drag:!!D.drag,id:D.id,name:D.name,local:D.local,theme:D.theme,N,ds,length:total,HW,KW,px,py,tx,ty,nx,ny,curv,line,lineCurv:lc,kerb,gravel,dirt,rali:!!D.rali,wl,wr,z,slope,vc,box:[x0,x1,y0,y1],wrap,nearest,find,surface,zAt,profile,grip:1}}
 
 const cache={};
-return{list:DEFS.map(d=>({id:d.id,name:d.name,local:d.local,rali:!!d.rali})),
+return{list:DEFS.filter(d=>!d.drag).map(d=>({id:d.id,name:d.name,local:d.local,rali:!!d.rali})),
  has:id=>DEFS.some(d=>d.id===id),
  get(id){const D=DEFS.find(d=>d.id===id)||DEFS[0];return cache[D.id]||(cache[D.id]=build(D))}}})();

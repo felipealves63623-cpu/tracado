@@ -1544,7 +1544,13 @@ v6:[6,[0,.06,.14,.45,.2,.08,1,.07,.14,.36,.1,.05,.75,.04,.07,.16,.05,.03,.5,.02,
 diesel:[6,[0,.3,.45,.65,.5,.4,1,.42,.55,.4,.38,.28,.7,.24,.3,.22,.24,.18,.42,.14,.18,.12,.14,.1,.25]]};
 function wave(type){if(waves[type])return waves[type];const[cyl,amp]=VOICES[type]||VOICES.i4,N=48,re=new Float32Array(N),im=new Float32Array(N);
 for(let k=1;k<N;k++){const a=amp[k]!==undefined?amp[k]:(k%cyl===0?.14:.02)*20/k,ph=k*k*.7;re[k]=a*Math.cos(ph);im[k]=a*Math.sin(ph)}return waves[type]=C.createPeriodicWave(re,im)}
-function init(){try{if(C){C.resume&&C.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;C=new A();
+/* iPhone: 'playback' faz o som tocar mesmo com a chave de silêncio; após ligação ou app em segundo plano o contexto fica
+   'interrupted' e só volta dentro de um toque. Se nem assim voltar, o contexto é recriado. */
+function destravar(){try{const b=C.createBuffer(1,1,22050),s=C.createBufferSource();s.buffer=b;s.connect(C.destination);s.start(0)}catch(e){}}
+function recriar(){try{C&&C.close&&C.close()}catch(e){}C=null;voice='';init()}
+function init(){try{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ if(C){if(C.state!=='running'){destravar();const p=C.resume&&C.resume();if(p&&p.then)p.then(()=>{if(C&&C.state!=='running')recriar()},recriar)}return}
+ const A=window.AudioContext||window.webkitAudioContext;if(!A)return;C=new A();destravar();
 out=C.createGain();out.gain.value=0;const comp=C.createDynamicsCompressor();out.connect(comp);comp.connect(C.destination);
 noise=C.createBuffer(1,C.sampleRate*2,C.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
 const gain=(v,to)=>{const g=C.createGain();g.gain.value=v;g.connect(to||out);return g},filt=(t,f,q,to)=>{const b=C.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;b.connect(to);return b};
@@ -1578,7 +1584,7 @@ set(dirt.g.gain,s.dirt*Math.min(.9,s.speed*.04),.05);set(kerb.g.gain,s.kerb&&s.s
 set(rain.g.gain,wet*(s.cockpit?.07:.1),.4);set(rain.p.gain,wet*Math.min(.26,s.speed*.0042),.08);set(rain.f.frequency,1500+s.speed*26,.1);
 if(s.blow>.9&&lastBlow<=.9)burst(big?2600:4200,big?500:900,big?.7:.42,.16,.8);lastBlow=s.blow;
 if(s.gear!==lastGear){if(Math.abs(s.speed)>8)burst(big?500:900,big?80:120,big?.16:.09,.12,.7,'lowpass');lastGear=s.gear}}
-return{init,update,burst,setVol(v){vol=v},crash(v){burst(700,60,.35,Math.min(.8,v*.07),.5,'lowpass')},beep(f,d=.14){if(!C)return;try{const o=C.createOscillator(),g=C.createGain(),t=C.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.14*vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(C.destination);o.start(t);o.stop(t+d)}catch(e){}},suspend(){try{C&&C.suspend()}catch(e){}}}})();
+return{init,estado:()=>C?C.state:'sem',update,burst,setVol(v){vol=v},crash(v){burst(700,60,.35,Math.min(.8,v*.07),.5,'lowpass')},beep(f,d=.14){if(!C)return;try{const o=C.createOscillator(),g=C.createGain(),t=C.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.14*vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(C.destination);o.start(t);o.stop(t+d)}catch(e){}},suspend(){try{C&&C.suspend()}catch(e){}}}})();
 
 /* ===== Garagem: acerto, ECU programável e dinamômetro, um conjunto por carro ===== */
 const carPower=(spec,ecu)=>Math.round(Math.max(...Phys.dyno(spec,ecu).map(p=>p.cv)));
@@ -2466,7 +2472,9 @@ function frame(ts){requestAnimationFrame(frame);const raw=last?ts-last:16.7;last
 addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,250));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(screen_==='drive')pause();store();Sound.suspend()}else{last=0;if(screen_!=='menu')Sound.init()}});
 addEventListener('pagehide',()=>{store();if(net)net.close()});
-document.addEventListener('pointerdown',()=>Sound.init(),{once:true});
+/* qualquer toque, clique ou tecla religa o som se o sistema o pausou (iPhone após ligação ou segundo plano) */
+for(const ev of['pointerdown','touchend','click','keydown'])document.addEventListener(ev,()=>{if(Sound.estado()!=='running')Sound.init()},{capture:true,passive:true});
+addEventListener('pageshow',()=>{if(screen_!=='menu')Sound.init()});
 Sound.setVol(O.vol);
 setTimeout(()=>{applyScene(O.track,O.sky);menu();layout();$('#loading').hidden=true;requestAnimationFrame(frame);
  let invite='';try{invite=(new URLSearchParams(location.search).get('sala')||'').toUpperCase()}catch(e){}if(Net.validCode(invite))openOnline(invite);

@@ -36,6 +36,10 @@ Os arquivos baixados ficam no ramo [`biblioteca`](https://github.com/felipealves
 - Gráficos em WebGL 2: sombras, reflexos, chuva, corrida à noite com faróis e postes, desfoque de velocidade, fumaça, marcas de pneu, 5 climas e 5 câmeras.
 - Replay com câmeras de TV e modo foto.
 - Volta rápida com carro fantasma e corrida com até 7 adversários.
+- **Arrancada** em reta de duas faixas (201 m ou 402 m): burnout com trava de linha para aquecer os pneus, estágio automático, árvore Pro (amarelas juntas, verde 0,4 s depois) ou Sportsman (amarelas em sequência a cada 0,5 s), largada com 2-step, luz vermelha se queimar, desclassificação ao cruzar a linha central, tempo de reação, parciais de 18 m (60 pés), 100 m, 201 m e 402 m com velocidade final. Racha 1 contra 1 ou mata-mata de 8 (quartas, semi e final) com prêmio na carreira; as outras disputas da chave rodam com a mesma física.
+- **Freio de mão** (trava as rodas traseiras e pisa a embreagem nos carros de tração traseira) e física de drift: o esterço cresce com o ângulo de deriva para permitir contraesterço, e a aerodinâmica muda com o carro de lado.
+- **Aerodinâmica**: arrasto e pressão por eixo com a asa, perda de pressão e mais arrasto com o carro de lado, efeito solo com o carro baixo, pressão que muda com o mergulho da frente, vácuo e força lateral do ar que alinha o carro.
+- **Aba de desenvolvedor** (menu ou pausa → Física): massa, distribuição de peso, altura do centro de gravidade, inércia, aderência geral, dianteira e traseira, aderência depois do limite, tração, resposta do pneu, potência, freio, freio de mão, blocante, esterço, molas, amortecedores, arrasto, downforce, equilíbrio aerodinâmico e efeito solo. Pré-ajustes (drift, arrancada, grip, pesado, leve), copiar e colar ajustes e telemetria ao vivo. Vale só para o seu carro e nunca no online.
 - Online: sala por código ou convite, até 6 pessoas, com ou sem carros do computador.
 - Garagem com acerto, ECU programável e dinamômetro para cada carro.
 
@@ -59,11 +63,14 @@ Abra o endereço acima (ou o `index.html`) em um navegador com WebGL 2, de prefe
 
 | Ação | Toque | Teclado |
 | --- | --- | --- |
-| Direção | arrastar o volante (ou botões) | setas ou A/D |
-| Acelerar e frear | pedais deslizantes: mais alto, mais força | W/S ou setas |
+| Direção | arrastar o volante, botões ou **giroscópio** (o celular vira o volante) | setas ou A/D |
+| Freio de mão | botão FREIO DE MÃO | espaço ou H |
+| Acelerar e frear | pedais deslizantes (mais alto, mais força) ou toque = 100%. No giroscópio o freio fica no lado esquerdo da tela e o acelerador no direito | W/S ou setas |
 | Marchas (câmbio manual) | ▲ ▼ | E/Q |
 | Câmera, pausa, voltar à pista | botões no topo | C, P, R |
 | Boxes (escolhe o pneu; para na próxima passagem pela linha) | botão Boxes | B |
+
+No modo giroscópio, segure o celular deitado como um volante. O centro é ajustado sozinho na largada; para recentralizar use **Pausa → Centralizar volante** ou **Opções → Centralizar agora**. No iPhone o Safari pede permissão de movimento na primeira vez.
 
 ### Online com amigos
 

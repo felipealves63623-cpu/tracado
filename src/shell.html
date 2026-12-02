@@ -203,6 +203,15 @@ button.held{background:rgba(255,177,0,.55)!important}
 .vol-barras i{flex:1;border-radius:3px;background:linear-gradient(to top,var(--red) var(--v),rgba(255,255,255,.12) var(--v))}
 .vol-barras i.u{opacity:.3}.vol-ok{color:var(--green);min-height:1.3em}.vol-msg{margin:12px 0}
 .vol-bts{display:flex;gap:8px;flex-wrap:wrap}.vol-bts .btn{margin-left:0}
+#tree{position:absolute;left:50%;top:max(12%,96px);transform:translateX(-50%);display:flex;gap:14px;background:#08090b;padding:8px 12px;border-radius:6px}
+#tree .raia{display:flex;flex-direction:column;align-items:center;gap:5px}#tree small{font-size:10px;color:var(--mute);max-width:64px;overflow:hidden;white-space:nowrap}
+#tree i{width:20px;height:20px;border-radius:50%;background:#1d1d1f}#tree i.pre{width:14px;height:14px;background:#2a2615}#tree i.pre.on{background:#ffe9a8;box-shadow:0 0 10px #ffe9a8}
+#tree i.amb{background:#2a1c06}#tree i.amb.on{background:#ffb100;box-shadow:0 0 14px #ffb100}#tree i.ver{background:#06240f}#tree i.ver.on{background:var(--green);box-shadow:0 0 14px var(--green)}
+#tree i.red{background:#2a0b08}#tree i.red.on{background:#ff2a12;box-shadow:0 0 14px #ff2a12}
+#dragInfo{position:absolute;left:12px;top:max(12%,60px);background:rgba(10,12,15,.78);padding:8px 12px;border-radius:6px;display:grid;gap:2px;font-variant-numeric:tabular-nums}
+#dragInfo b{font:400 30px Disp,Impact,sans-serif;font-style:italic}#dragInfo span{font-size:13px;color:var(--mute)}
+.slip table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.slip td,.slip th{padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.1);text-align:right}.slip td:first-child,.slip th:first-child{text-align:left}
+.slip em.bad{color:#ff5a4a;font-style:normal;font-size:11px}.hint{color:var(--mute);font-size:13px;margin:6px 0}
 </style>
 </head>
 <body>
@@ -213,7 +222,7 @@ button.held{background:rgba(255,177,0,.55)!important}
  <div id="timing"><div id="tLap"></div><div id="tCur">0:00.000</div><div class="tr"><span>Última</span><span id="tLast"></span></div><div class="tr"><span>Melhor</span><span id="tBest"></span></div><div id="secs"><i></i><i></i><i></i></div></div>
  <div id="tDelta" hidden></div>
  <canvas id="tyres"></canvas><canvas id="map"></canvas><canvas id="dash"></canvas><div id="stat"></div>
- <div id="pos" hidden></div><div id="lights" hidden><i></i><i></i><i></i><i></i><i></i></div><div id="msg" role="status" hidden></div>
+ <div id="pos" hidden></div><div id="tree" hidden></div><div id="dragInfo" hidden></div><div id="lights" hidden><i></i><i></i><i></i><i></i><i></i></div><div id="msg" role="status" hidden></div>
  <div id="tb"><button type="button" id="bPause">Pausa</button><button type="button" id="bCam">Câmera</button><button type="button" id="bReset">Voltar à pista</button><button type="button" id="bBox" hidden>Boxes</button></div>
 </div>
 
@@ -232,7 +241,7 @@ button.held{background:rgba(255,177,0,.55)!important}
 </div></div>
 
 <div id="setup" class="screen" hidden><div class="panel">
- <header><button type="button" class="back" id="sBack">‹ Voltar</button><div class="seg" id="sMode"><button type="button" data-v="hot">Volta rápida</button><button type="button" data-v="race">Corrida</button></div><button type="button" class="btn" id="sGo">Largar</button></header>
+ <header><button type="button" class="back" id="sBack">‹ Voltar</button><div class="seg" id="sMode"><button type="button" data-v="hot">Volta rápida</button><button type="button" data-v="race">Corrida</button><button type="button" data-v="drag">Arrancada</button></div><button type="button" class="btn" id="sGo">Largar</button></header>
  <div class="body"><h3>Pista</h3><div class="cards" id="sTracks"></div><h3>Carro</h3><div class="cards" id="sCars"></div><div id="sOpts"></div></div>
 </div></div>
 

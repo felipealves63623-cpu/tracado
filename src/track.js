@@ -6,6 +6,8 @@ const SERRA=[-200,0,60,0,300,0,405,18,455,80,438,150,375,172,300,152,232,160,205
 /* Rali misto: traçados originais do jogo, estradas de serra com trechos de terra e de asfalto */
 const CANASTRA=[0,-314,119,-307,166,-300,201,-295,235,-296,273,-303,313,-313,350,-318,378,-313,387,-294,375,-261,349,-222,324,-187,314,-163,327,-150,362,-142,411,-131,462,-104,501,0,518,116,507,162,474,187,428,196,379,197,338,195,310,197,295,205,289,219,285,236,279,253,268,268,252,281,233,294,210,309,181,327,135,347,0,364,-146,374,-205,371,-241,353,-257,324,-259,288,-255,255,-255,231,-268,223,-300,228,-346,241,-398,253,-444,256,-471,245,-473,217,-449,177,-407,130,-361,81,-324,0,-306,-69,-311,-99,-336,-132,-372,-170,-406,-211,-429,-248,-436,-277,-422,-294,-396,-301,-365,-303,-335,-304,-305,-305,-276,-307,-244,-308,-210,-308,-170,-308,-121,-310];
 const ESTRADA=[0,-357,179,-360,261,-368,328,-375,379,-371,407,-351,412,-317,404,-281,402,-253,416,-237,447,-230,484,-223,517,-210,549,-191,586,-164,624,-123,652,0,655,129,626,176,576,200,526,213,495,228,487,251,491,280,486,306,456,317,405,312,348,300,300,294,267,305,235,332,182,366,0,393,-202,405,-286,404,-346,395,-391,382,-423,364,-438,338,-432,300,-410,258,-391,223,-397,205,-440,203,-512,208,-589,204,-642,180,-655,129,-635,0,-603,-119,-577,-162,-566,-196,-561,-227,-548,-252,-520,-268,-482,-275,-449,-283,-424,-295,-404,-311,-379,-326,-344,-337,-300,-343,-247,-348,-176,-354];
+/* Arrancada: reta de 3,4 km (área de largada, até 2.000 m de prova e frenagem) com estrada de retorno */
+const RETA=[-400,0,-200,0,0,0,200,0,400,0,600,0,800,0,1000,0,1200,0,1400,0,1600,0,1800,0,2000,0,2200,0,2400,0,2600,0,2800,0,3000,0,3034,4,3065,17,3092,38,3113,65,3126,96,3130,130,3126,164,3113,195,3092,222,3065,243,3034,256,3000,260,2800,260,2600,260,2400,260,2200,260,2000,260,1800,260,1600,260,1400,260,1200,260,1000,260,800,260,600,260,400,260,200,260,0,260,-200,260,-400,260,-434,256,-465,243,-492,222,-513,195,-526,164,-530,130,-526,96,-513,65,-492,38,-465,17,-434,4];
 /* elev: [fração da volta, altura em metros]. O relevo é aproximado, feito à mão.
    terra: trechos de estrada de terra, em [início, fim] como fração da volta (o resto é asfalto). */
 const DEFS=[
@@ -32,6 +34,7 @@ const DEFS=[
  terra:[[.13,.47],[.58,.9]],elev:[[0,0],[.1,4],[.2,16],[.3,28],[.4,22],[.5,9],[.6,14],[.7,26],[.8,15],[.9,4]]},
 {id:'estradareal',name:'Rali Estrada Real',local:'Rali misto, traçado original',HW:4.8,ctrl:ESTRADA,theme:{trees:.9,pine:0,palm:.2,city:0,hills:1.6},rali:true,
  terra:[[.2,.42],[.55,.68],[.78,.93]],elev:[[0,0],[.12,-6],[.25,-15],[.37,-8],[.5,6],[.62,13],[.75,5],[.88,-3]]},
+{id:'arrancada',name:'Reta Grande (arrancada)',local:'Pista de arrancada, até 2.000 m',HW:6,ctrl:RETA,startX:0,arrancada:true,theme:{trees:.5,pine:0,palm:.3,city:.4,hills:.6},elev:null},
 {id:'zandvoort',name:'Zandvoort',local:'Países Baixos',HW:5.9,data:'zandvoort',theme:{trees:.35,pine:.6,palm:0,city:.15,hills:1.1},
  elev:[[0,0],[.12,1],[.21,9],[.33,3],[.45,10],[.58,1],[.73,7],[.88,0]]}];
 
@@ -105,9 +108,9 @@ function nearest(x,y,hint){let bi=-1,bd=1e18;
 function surface(i,d){const a=Math.abs(d);if(a<=HW)return dirt[i]?4:0;if(dirt[i]&&a<=HW+.6)return 4;if(kerb[i]&&a<=HW+KW)return 1;if(gravel[i]&&Math.sign(d)===gravel[i]&&a>HW+2.4)return 3;return 2}
 const zAt=(i,along)=>z[i]+slope[i]*Math.max(-3,Math.min(3,along||0));
 let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<N;i++){x0=Math.min(x0,px[i]);x1=Math.max(x1,px[i]);y0=Math.min(y0,py[i]);y1=Math.max(y1,py[i])}
-return{id:D.id,name:D.name,local:D.local,theme:D.theme,N,ds,length:total,HW,KW,px,py,tx,ty,nx,ny,curv,line,lineCurv:lc,kerb,gravel,dirt,rali:!!D.rali,wl,wr,z,slope,vc,box:[x0,x1,y0,y1],wrap,nearest,find,surface,zAt,profile,grip:1}}
+return{id:D.id,name:D.name,local:D.local,theme:D.theme,N,ds,length:total,HW,KW,px,py,tx,ty,nx,ny,curv,line,lineCurv:lc,kerb,gravel,dirt,rali:!!D.rali,arrancada:!!D.arrancada,wl,wr,z,slope,vc,box:[x0,x1,y0,y1],wrap,nearest,find,surface,zAt,profile,grip:1}}
 
 const cache={};
-return{list:DEFS.map(d=>({id:d.id,name:d.name,local:d.local,rali:!!d.rali})),
+return{list:DEFS.map(d=>({id:d.id,name:d.name,local:d.local,rali:!!d.rali,arrancada:!!d.arrancada})),
  has:id=>DEFS.some(d=>d.id===id),
  get(id){const D=DEFS.find(d=>d.id===id)||DEFS[0];return cache[D.id]||(cache[D.id]=build(D))}}})();

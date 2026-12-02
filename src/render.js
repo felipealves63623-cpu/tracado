@@ -1,11 +1,11 @@
 /* ===== Renderizador ===== */
 const lin=h=>[1,3,5].map(i=>Math.pow(parseInt(h.slice(i,i+2),16)/255,2.2));
 const SKIES={
-tarde:{name:'Fim de tarde',az:2.42,el:.27,sun:[3.5,2.1,1.08],top:[.075,.17,.42],hor:[.78,.5,.34],ambS:[.30,.36,.55],ambG:[.14,.10,.07],fog:.00085,exp:1.0,cloud:.18},
-dia:{name:'Meio-dia',foto:{img:'ceu_sol',rot:.4564,el:.836,mul:[1.15,1.15,1.15],hor:[.47,.55,.73],top:[.12,.24,.52],ambS:[.45,.55,.8]},az:.9,el:.92,sun:[2.45,2.3,2.08],top:[.07,.22,.6],hor:[.55,.7,.88],ambS:[.42,.55,.82],ambG:[.16,.16,.11],fog:.00062,exp:.8,cloud:.08},
-nublado:{name:'Nublado',foto:{img:'ceu_nublado',rot:.2,mul:[.53,.55,.58],hor:[.38,.39,.41],top:[.8,.82,.86]},az:1.7,el:.7,sun:[.75,.76,.8],top:[.25,.29,.35],hor:[.52,.55,.59],ambS:[.72,.77,.86],ambG:[.2,.2,.18],fog:.0016,exp:1.05,cloud:.95},
-noite:{name:'Noite',az:-.62,el:.34,sun:[.1,.135,.22],top:[.0035,.0058,.016],hor:[.021,.027,.047],ambS:[.045,.06,.105],ambG:[.018,.016,.016],fog:.0011,exp:1.12,cloud:0,night:1},
-chuva:{name:'Chuva',foto:{img:'ceu_nublado',rot:.65,mul:[.29,.32,.38],hor:[.24,.27,.32],top:[.4,.44,.52]},az:1.7,el:.7,sun:[.4,.43,.5],top:[.13,.15,.19],hor:[.36,.39,.44],ambS:[.58,.64,.75],ambG:[.15,.15,.14],fog:.0034,exp:1.08,cloud:1.0,wet:1}};
+tarde:{name:'Fim de tarde',az:2.42,el:.27,sun:[3.5,2.1,1.08],top:[.075,.17,.42],hor:[.78,.5,.34],ambS:[.30,.36,.55],ambG:[.14,.10,.07],fog:.00085,exp:1.0,cloud:.18,fs:.2,fh:.03,grade:{sat:1.26,con:.14,tint:[1.04,1.0,.93]}},
+dia:{name:'Meio-dia',foto:{img:'ceu_sol',rot:.4564,el:.836,mul:[1.15,1.15,1.15],hor:[.47,.55,.73],top:[.12,.24,.52],ambS:[.45,.55,.8]},az:.9,el:.92,sun:[2.45,2.3,2.08],top:[.07,.22,.6],hor:[.55,.7,.88],ambS:[.42,.55,.82],ambG:[.16,.16,.11],fog:.00062,exp:.8,cloud:.08,fs:.1,fh:.025,grade:{sat:1.24,con:.12,tint:[1.0,1.0,1.02]}},
+nublado:{name:'Nublado',foto:{img:'ceu_nublado',rot:.2,mul:[.53,.55,.58],hor:[.38,.39,.41],top:[.8,.82,.86]},az:1.7,el:.7,sun:[.75,.76,.8],top:[.25,.29,.35],hor:[.52,.55,.59],ambS:[.72,.77,.86],ambG:[.2,.2,.18],fog:.0016,exp:1.05,cloud:.95,fs:.04,fh:.02,grade:{sat:1.06,con:.12,tint:[.98,1.0,1.03]}},
+noite:{name:'Noite',az:-.62,el:.34,sun:[.1,.135,.22],top:[.0035,.0058,.016],hor:[.021,.027,.047],ambS:[.045,.06,.105],ambG:[.018,.016,.016],fog:.0011,exp:1.12,cloud:0,night:1,fs:.5,fh:.03,grade:{sat:1.12,con:.1,tint:[.93,.98,1.1]}},
+chuva:{name:'Chuva',foto:{img:'ceu_nublado',rot:.65,mul:[.29,.32,.38],hor:[.24,.27,.32],top:[.4,.44,.52]},az:1.7,el:.7,sun:[.4,.43,.5],top:[.13,.15,.19],hor:[.36,.39,.44],ambS:[.58,.64,.75],ambG:[.15,.15,.14],fog:.0034,exp:1.08,cloud:1.0,wet:1,fs:.03,fh:.02,grade:{sat:1.0,con:.1,tint:[.95,1.0,1.07]}}};
 
 function Renderer(canvas,lite){
 const gl=canvas.getContext('webgl2',{antialias:!!lite,alpha:false,powerPreference:'high-performance'});if(!gl)return null;
@@ -87,7 +87,7 @@ function frameUniforms(pr,F){const U=pr.U,S=curSky;gl.useProgram(pr.p);
 for(const k in UNITS)if(U[k]!==undefined)gl.uniform1i(U[k],UNITS[k]);
 const f=(n,v)=>{if(U[n]!==undefined)gl.uniform3fv(U[n],v)},s=(n,v)=>{if(U[n]!==undefined)gl.uniform1f(U[n],v)};
 f('uSun',S.dir);f('uSunCol',S.sun);f('uSkyTop',S.top);f('uSkyHor',S.hor);f('uAmbSky',S.ambS);f('uAmbGnd',S.ambG);f('uCam',F.eye);
-s('uPhoto',photo.ready?1:0);s('uNight',S.night||0);if(S.night){if(U.uLampT)gl.uniform4fv(U.uLampT,lampT);if(U['uHeadP[0]'])gl.uniform4fv(U['uHeadP[0]'],headP);if(U['uHeadF[0]'])gl.uniform3fv(U['uHeadF[0]'],headF)}if(U.uHeadN!==undefined)gl.uniform1i(U.uHeadN,S.night?F.nHead:0);s('uSkyOn',S.skyOn?1:0);s('uSkyRot',S.rot||0);f('uSkyMul',S.mul||[1,1,1]);s('uFog',S.fog);s('uExp',S.exp);s('uCloud',S.cloud);s('uShadowOn',F.shadows?1:0);s('uFarOn',F.far?1:0);s('uTexel',1/Math.max(1,near.size));s('uTime',F.time%600);s('uHDR',F.hdr);s('uWet',S.wet||0);
+s('uPhoto',photo.ready?1:0);s('uNight',S.night||0);if(S.night){if(U.uLampT)gl.uniform4fv(U.uLampT,lampT);if(U['uHeadP[0]'])gl.uniform4fv(U['uHeadP[0]'],headP);if(U['uHeadF[0]'])gl.uniform3fv(U['uHeadF[0]'],headF)}if(U.uHeadN!==undefined)gl.uniform1i(U.uHeadN,S.night?F.nHead:0);s('uSkyOn',S.skyOn?1:0);s('uSkyRot',S.rot||0);f('uSkyMul',S.mul||[1,1,1]);s('uFog',S.fog);if(U.uFogX)gl.uniform2f(U.uFogX,S.fs??.1,S.fh??.03);s('uExp',S.exp);s('uCloud',S.cloud);s('uShadowOn',F.shadows?1:0);s('uFarOn',F.far?1:0);s('uTexel',1/Math.max(1,near.size));s('uTime',F.time%600);s('uHDR',F.hdr);s('uWet',S.wet||0);
 if(U.uSM)gl.uniformMatrix4fv(U.uSM,false,F.SM);if(U.uSM2)gl.uniformMatrix4fv(U.uSM2,false,farSM);if(U.uVP)gl.uniformMatrix4fv(U.uVP,false,F.VP)}
 const ID=M4.id();
 const draw=(pr,mesh,model)=>{if(!mesh.count)return;if(pr.U.uM)gl.uniformMatrix4fv(pr.U.uM,false,model||ID);gl.bindVertexArray(mesh.vao);gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_INT,0)};
@@ -123,6 +123,7 @@ const W=canvas.width,H=canvas.height,cam=F.cam,aspect=W/H,O=postTargets(W,H,F.qu
 const fwd=V3.norm(V3.sub(cam.at,cam.eye)),right=V3.norm(V3.cross(fwd,cam.up)),up=V3.cross(right,fwd);
 const view=M4.view(cam.eye,fwd,cam.up),proj=M4.persp(cam.fov,aspect,.4,3200),lift=cam.lift||0;proj[9]=-lift;
 F.eye=cam.eye;F.VP=M4.mul(proj,view);
+const sunUV=(()=>{const d=curSky.dir,e=cam.eye,m=F.VP,x=e[0]+d[0]*500,y=e[1]+d[1]*500,z=e[2]+d[2]*500,w=m[3]*x+m[7]*y+m[11]*z+m[15];if(w<=0)return null;return[(m[0]*x+m[4]*y+m[8]*z+m[12])/w*.5+.5,(m[1]*x+m[5]*y+m[9]*z+m[13])/w*.5+.5]})();
 const flat=V3.norm([fwd[0],0,fwd[2]]),R=F.shadowRes>1500?48:38;
 F.SM=lightMat(V3.add(F.focus,V3.mul(flat,R*.55)),R,150,near.size);
 const cars=F.cars.map(c=>{const m=carMesh(c.m);return{c,m,mt:carMats(c,m)}});
@@ -138,7 +139,7 @@ if(F.shadows){gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,null);g
   if(!farAt||farAt.sky!==F.sky+photo.ready||Math.hypot(at[0]-farAt.p[0],at[2]-farAt.p[2])>38){farAt={p:at,sky:F.sky+photo.ready};farSM=lightMat(at,210,360,farMap.size);gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,null);depthPass(farMap,farSM)}}}
 gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,near.tex);gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,F.far?farMap.tex:dummy.tex);
 gl.bindFramebuffer(gl.FRAMEBUFFER,O?O.ms:null);gl.viewport(0,0,W,H);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-const w=P.world;frameUniforms(w,F);gl.uniform1f(w.U.uLen,F.trackLen);gl.uniform1f(w.U.uHW,F.trackHW);gl.uniform1f(w.U.uLights,F.lights);gl.uniform1f(w.U.uGreen,F.green);
+const w=P.world;frameUniforms(w,F);gl.uniform1f(w.U.uLen,F.trackLen);gl.uniform1f(w.U.uHW,F.trackHW);gl.uniform1f(w.U.uLights,F.lights);gl.uniform1f(w.U.uGreen,F.green);if(w.U.uDrag)gl.uniform3fv(w.U.uDrag,F.drag||[0,0,0]);
 draw(w,world.props);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-1,-2);draw(w,world.kerbs);gl.polygonOffset(0,0);draw(w,world.road);gl.polygonOffset(2,6);draw(w,world.ground);gl.disable(gl.POLYGON_OFFSET_FILL);
 const cp=P.car;frameUniforms(cp,F);gl.uniform1f(cp.U.uGhost,0);
 for(const q of cars){if(q.c.ghost)continue;if(q.c.player&&cam.cockpit){if(!q.m.int)drawCar(cp,q.c,q.m,q.mt,{wheelsOnly:true});continue}drawCar(cp,q.c,q.m,q.mt)}
@@ -170,5 +171,6 @@ if(O){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,O.ms);gl.bindFramebuffer(gl.DRAW_FR
  const m=O.mips;gl.useProgram(P.down.p);gl.uniform1i(P.down.U.uSrc,9);let src=O.res;for(let i=0;i<m.length;i++){gl.uniform1f(P.down.U.uFirst,i?0:1);pass(P.down,m[i].fb,m[i].w,m[i].h,src.t,src.w,src.h);src=m[i]}
  gl.useProgram(P.up.p);gl.uniform1i(P.up.U.uSrc,9);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);for(let i=m.length-1;i>0;i--)pass(P.up,m[i-1].fb,m[i-1].w,m[i-1].h,m[i].t,m[i].w,m[i].h);gl.disable(gl.BLEND);
  gl.useProgram(P.comp.p);gl.uniform1i(P.comp.U.uSrc,9);gl.uniform1i(P.comp.U.uBloom,10);gl.activeTexture(gl.TEXTURE10);gl.bindTexture(gl.TEXTURE_2D,m[0].t);
- const k=F.blur?Math.max(0,Math.min(1,((F.speed||0)-24)/52)):0;gl.uniform1f(P.comp.U.uBlur,k*(cam.cockpit?.04:.065));gl.uniform2f(P.comp.U.uHole,cam.cockpit?.5:.32,cam.cockpit?.52:0);gl.uniform1f(P.comp.U.uGlow,S.night?.24:.16);pass(P.comp,null,W,H,O.res.t,W,H)}}
+ const k=F.blur?Math.max(0,Math.min(1,((F.speed||0)-24)/52)):0;gl.uniform1f(P.comp.U.uBlur,k*(cam.cockpit?.04:.065));gl.uniform2f(P.comp.U.uHole,cam.cockpit?.5:.32,cam.cockpit?.52:0);gl.uniform1f(P.comp.U.uGlow,S.night?.24:.16);
+ const G=S.grade||{sat:1.07,con:.1,tint:[1,1,1]},CU=P.comp.U;gl.uniform1f(CU.uSharp,F.quality>0?(F.quality>1?.6:.45):0);gl.uniform1f(CU.uSat,G.sat);gl.uniform1f(CU.uCon,G.con);gl.uniform3fv(CU.uTint,G.tint);gl.uniform1f(CU.uFlare,F.quality>1&&sunUV&&!S.night?.45:0);gl.uniform2fv(CU.uSunUV,sunUV||[.5,.5]);pass(P.comp,null,W,H,O.res.t,W,H)}}
 return{gl,render,buildWorld,fx,art,get photo(){return photo.ready},get hdr(){return HDR}}}

@@ -146,7 +146,7 @@ if(m==1){vec4 nz=WT(uNoise,0.0042),nf=WT(uNoise,0.031);vec3 at=WT(uAsph,uPhoto>0
   float nr=0.7+0.3*WT(uNoise,0.09).g,sp=smoothstep(-40.0,-25.0,sg)*(1.0-smoothstep(60.0,200.0,sg)),inl=smoothstep(0.6,0.9,ad)*smoothstep(0.6,0.9,uHW-ad);
   float whl=exp(-pow((dl-0.8)/0.3,2.0))*(0.7+0.3*WT(uNoise,0.6).r),rub=inl*(0.1+0.3*sp*(0.5+0.5*nr)+0.5*sp*whl*nr);
   float bo=smoothstep(-47.0,-43.0,sg)*(1.0-smoothstep(-14.0,-10.0,sg))*inl,bst=0.6+0.4*WT(uNoise,0.55).b;
-  alb*=1.0-0.55*clamp(rub,0.0,1.0);alb*=1.0-0.42*bo*bst;rough=mix(rough,0.5,clamp(rub*0.8,0.0,1.0));rough=mix(rough,0.22,bo*0.8);f0=mix(f0,0.05,clamp(rub+bo,0.0,1.0));
+  alb*=1.0-0.68*clamp(rub,0.0,1.0);alb*=1.0-0.42*bo*bst;rough=mix(rough,0.5,clamp(rub*0.8,0.0,1.0));rough=mix(rough,0.22,bo*0.8);f0=mix(f0,0.05,clamp(rub+bo,0.0,1.0));
   float st=smoothstep(-ws,ws,0.15-abs(sg))*inside;
   float mk=smoothstep(-ws,ws,0.07-abs(sg-18.288))*inside*0.32;
   alb=mix(alb,paint,max(max(ctr,st),mk));
@@ -213,7 +213,7 @@ if(m==0){vec3 base=uPaint;float az=abs(vL.z),w=fwidth(vL.z)+0.001,wy=fwidth(vL.y
  /* flocos metálicos: células finas com normal sorteada, só no lóbulo especular da base; somem com a distância */
  float cp=(fwidth(vL.x)+fwidth(vL.y)+fwidth(vL.z))*120.0,fa=1.0-smoothstep(0.3,1.0,cp);vec3 fc=floor(vL*120.0);float h1=hash3(fc),h2=hash3(fc+17.3),h3=hash3(fc+41.7);
  vec3 nf=normalize(n+(vec3(h1,h2,h3)-0.5)*0.95*fa);float nvf=max(dot(nf,V),1e-3);
- float fk=0.5*mix(0.5,step(0.4,h1)*(0.6+0.8*h3),fa),rb=mix(0.5,0.3,fa);
+ float fk=0.4*mix(0.5,step(0.4,h1)*(0.6+0.8*h3),fa),rb=mix(0.5,0.3,fa);
  vec3 f0b=mix(vec3(0.045),mix(base,vec3(0.95),0.3),fk);
  vec2 abC=envAB(0.07,ndv),abB=envAB(rb,nvf);float fcc=0.04*abC.x+abC.y;
  vec3 Ecc=env(R,1.0),Eb=env(reflect(-V,nf),3.2);

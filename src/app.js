@@ -550,7 +550,9 @@ function frame(ts){requestAnimationFrame(frame);const raw=last?ts-last:16.7;last
 addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,250));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(screen_==='drive')pause();store();Sound.suspend()}else{last=0;if(screen_!=='menu')Sound.init()}});
 addEventListener('pagehide',()=>{store();if(net)net.close()});
-document.addEventListener('pointerdown',()=>Sound.init(),{once:true});
+/* qualquer toque, clique ou tecla religa o som se o sistema o pausou (iPhone após ligação ou segundo plano) */
+for(const ev of['pointerdown','touchend','click','keydown'])document.addEventListener(ev,()=>{if(Sound.estado()!=='running')Sound.init()},{capture:true,passive:true});
+addEventListener('pageshow',()=>{if(screen_!=='menu')Sound.init()});
 Sound.setVol(O.vol);
 setTimeout(()=>{applyScene(O.track,O.sky);menu();layout();$('#loading').hidden=true;requestAnimationFrame(frame);
  let invite='';try{invite=(new URLSearchParams(location.search).get('sala')||'').toUpperCase()}catch(e){}if(Net.validCode(invite))openOnline(invite);
